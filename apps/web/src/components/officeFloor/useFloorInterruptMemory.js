@@ -84,6 +84,53 @@ import { recordOfficeLogEntry } from '../../state/officeLogStore.js';
 import { rememberWorkingMemoryBeat } from '../../state/officeWorkingMemoryStore.js';
 
 /**
+ * @param {{ seatId?: string, kind?: string, leg?: number,
+ *   interrupted?: { reaction: string } | null } | null} wanderer
+ * @param {{ text: string } | null | undefined} said
+ * @returns {{ key: string, speakerId: string, reaction: string, quote?: string, propKind?: string } | null}
+ */
+function interruptBeatFromTrip(wanderer, said) {
+  const reaction = wanderer?.interrupted?.reaction;
+  if (!reaction) return null;
+  const speakerId = wanderer.seatId;
+  if (typeof speakerId !== 'string') return null;
+  const leg = wanderer.leg ?? 0;
+  const key = `${speakerId}:${leg}`;
+  const quote = typeof said?.text === 'string' ? said.text : undefined;
+  return { key, speakerId, reaction, quote, propKind: wanderer.kind };
+}
+
+/**
+ * @param {{ speakerId: string, reaction: string, quote?: string, propKind?: string }} beat
+ */
+function writeInterruptMemoryBeat({ speakerId, reaction, quote, propKind }) {
+  rememberWorkingMemoryBeat(speakerId, {
+    /*
+     * Absent rather than empty when the room had no words for it: the store's
+     * normalizer drops a blank `theirs` anyway, and the beat is still a beat
+     * because `interrupted` carries it. A quote nobody said is the one thing
+     * this writer must never produce.
+     */
+    theirs: quote,
+    interrupted: reaction,
+    interruptedProp: propKind
+  });
+  /*
+   * The room's half. `colleagueId` is who you walked into and `detail` is
+   * which of the two reactions the floor drew, which is also what keeps the
+   * log's consecutive-duplicate collapse honest here: two collisions with the
+   * same person and the same outcome, back to back inside a minute, read as
+   * one line — which is the truthful reading, since the second says nothing
+   * the first did not — while ruining the errand and then catching them on the
+   * way back stays two, because the reactions differ.
+   */
+  recordOfficeLogEntry('interrupt', {
+    colleagueId: speakerId,
+    detail: reaction
+  });
+}
+
+/**
  * @param {{
  *   wanderer: { seatId?: string, kind?: string, leg?: number,
  *     interrupted?: { reaction: string } | null } | null,
@@ -94,12 +141,8 @@ import { rememberWorkingMemoryBeat } from '../../state/officeWorkingMemoryStore.
  */
 export function useFloorInterruptMemory({ wanderer = null, said = null } = {}) {
   const written = useRef('');
-  const speakerId = typeof wanderer?.seatId === 'string' ? wanderer.seatId : '';
-  const reaction = wanderer?.interrupted?.reaction ?? '';
-  // The trip's own leg, as before: one interruption is one beat.
-  const leg = wanderer?.leg ?? 0;
-  const key = speakerId && reaction ? `${speakerId}:${leg}` : '';
-  const quote = typeof said?.text === 'string' ? said.text : undefined;
+  const beat = interruptBeatFromTrip(wanderer, said);
+  const key = beat?.key ?? '';
 
   useEffect(() => {
     if (!key) {
@@ -115,30 +158,7 @@ export function useFloorInterruptMemory({ wanderer = null, said = null } = {}) {
     }
     if (written.current === key) return;
     written.current = key;
-    rememberWorkingMemoryBeat(speakerId, {
-      /*
-       * Absent rather than empty when the room had no words for it: the store's
-       * normalizer drops a blank `theirs` anyway, and the beat is still a beat
-       * because `interrupted` carries it. A quote nobody said is the one thing
-       * this writer must never produce.
-       */
-      theirs: quote,
-      interrupted: reaction,
-      interruptedProp: wanderer?.kind
-    });
-    /*
-     * The room's half. `colleagueId` is who you walked into and `detail` is
-     * which of the two reactions the floor drew, which is also what keeps the
-     * log's consecutive-duplicate collapse honest here: two collisions with the
-     * same person and the same outcome, back to back inside a minute, read as
-     * one line — which is the truthful reading, since the second says nothing
-     * the first did not — while ruining the errand and then catching them on the
-     * way back stays two, because the reactions differ.
-     */
-    recordOfficeLogEntry('interrupt', {
-      colleagueId: speakerId,
-      detail: reaction
-    });
+    writeInterruptMemoryBeat(beat);
     // Everything else is derived from the same trip as `key` and changes with
     // it; depending on `quote` as well would re-run this on a copy bundle swap
     // mid-linger and file the collision a second time in the new language.
