@@ -473,12 +473,17 @@ function OfficeFloorView({ bridge, viewPhase }) {
   const wandererSaid = useMemo(() => interruptSpeech(wanderer, copy), [wanderer, copy]);
 
   /*
-   * …and the third consumer of that one derivation: the colleague remembers it.
-   * A trip nobody interrupted writes nothing, which is nearly all of them. See
-   * `useFloorInterruptMemory` for why the beat is keyed on the trip's leg and
-   * why recording it is not triggering anything (ADR-0010).
+   * …and the third consumer, which takes the trip as well as the line: the
+   * colleague remembers it. A trip nobody interrupted writes nothing, which is
+   * nearly all of them. The split is the point — `wanderer` carries the fact
+   * (who, which reaction, which errand, which leg) and `wandererSaid` carries
+   * only the sentence, which is `null` in any bundle whose `floor.interrupt`
+   * bank cannot produce one. See `useFloorInterruptMemory` for why a record
+   * keyed on the sentence was a record gated on a translation, why the beat is
+   * keyed on the trip's leg, and why recording it is not triggering anything
+   * (ADR-0010).
    */
-  useFloorInterruptMemory({ said: wandererSaid, leg: wanderer?.leg });
+  useFloorInterruptMemory({ wanderer, said: wandererSaid });
 
   /*
    * …and the other thing you can do to one named person that the room used to

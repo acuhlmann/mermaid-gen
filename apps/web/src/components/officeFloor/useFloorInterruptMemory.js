@@ -17,20 +17,43 @@
  * if you start one. That is the same self-limiting property that makes slice
  * 18's line safe — you cannot cause any of it sitting still.
  *
- * **It writes what the room drew, not a second derivation of it.** The beat is
- * built from `interruptSpeech`'s answer, the same value the balloon renders and
- * the narrator speaks, so working memory can never quote a line nobody heard —
- * the one-derivation-two-consumers rule ADR-0011 rule 1 asks for, extended to a
+ * **The fact is the trip's; the quote is the room's.** Both writes used to hang
+ * off `interruptSpeech`'s answer, which reads as the one-derivation rule and is
+ * actually a record gated on a *translation*: that function returns `null`
+ * whenever the bundle has no sayable line for the reaction
+ * (`copy.interrupt[reaction]` missing, or every line in it carrying `{prop}`
+ * with no prop name to fill), and `officeFloorInterrupt.test.js` pins that it
+ * "goes quiet rather than throwing". Quiet was the right call for the balloon
+ * and the wrong one for the memory: the collision happened, they turned round,
+ * their hand is empty, and a locale that ships `floor` without `floor.interrupt`
+ * would have the room forget all of it because nobody had written the sentence
+ * in that language yet. So the two halves now come from two places — the
+ * **fact** (`speakerId`, the reaction, the errand's prop, the leg) off the trip
+ * that `interruptionFor` already decided, and the **quote** off `said`, when
+ * there is one.
+ *
+ * **It still never quotes a line nobody heard.** `theirs` is `said.text` or it
+ * is absent; there is no second derivation of the sentence and no fallback
+ * phrasing invented here. What the model reads about the circumstance is
+ * `INTERRUPTION_PROMPT_LINES` in `officeWorkingMemoryStore.js`, which is keyed
+ * on the reaction and has always been that store's own copy rather than the
+ * floor's — which is why a bank-less bundle still produces a usable beat.
+ *
+ * **It writes what the room drew, not a second derivation of it.** The reaction
+ * and the prop are read off `wanderer.interrupted` / `wanderer.kind`, which is
+ * exactly where `interruptSpeech` reads them from to build the balloon, so
+ * working memory, the narrator and the figure still cannot disagree — the
+ * one-derivation-two-consumers rule ADR-0011 rule 1 asks for, extended to a
  * third consumer.
  *
  * **The errand is part of the fact, not decoration.** `interruptedProp` is the
- * prop kind the trip was for, taken off the same `interruptSpeech` answer, and
- * it is what lets `unfinishedErrandFrom` send somebody back for the coffee they
- * never got. It changes nothing about the line and nothing about the prompt:
- * `workingMemoryPromptLines` reads `interrupted` alone, because naming the
- * machine in a sentence the model will read is a delta the prompt cannot check
- * (the situation rule in `docs/agents/domains/office.md`). It is a fact for the
- * floor, not a fact for a mouth.
+ * prop kind the trip was for, and it is what lets `unfinishedErrandFrom` send
+ * somebody back for the coffee they never got. It changes nothing about the line
+ * and nothing about the prompt: `workingMemoryPromptLines` reads `interrupted`
+ * alone, because naming the machine in a sentence the model will read is a delta
+ * the prompt cannot check (the situation rule in
+ * `docs/agents/domains/office.md`). It is a fact for the floor, not a fact for a
+ * mouth.
  *
  * **Two memories, one edge, one latch.** The beat is the victim's own and
  * nobody else's — the quote in it is a line they said to you. The office log is
@@ -62,14 +85,21 @@ import { rememberWorkingMemoryBeat } from '../../state/officeWorkingMemoryStore.
 
 /**
  * @param {{
- *   said: { speakerId: string, text: string, reaction: string } | null,
- *   leg?: number
- * }} options `said` is `OfficeFloor`'s `wandererSaid`; `leg` is the trip's, and
- *   is what makes one interruption one beat.
+ *   wanderer: { seatId?: string, kind?: string, leg?: number,
+ *     interrupted?: { reaction: string } | null } | null,
+ *   said?: { text: string } | null
+ * }} options `wanderer` is `useFloorWander`'s trip and carries the fact;
+ *   `said` is `OfficeFloor`'s `wandererSaid` and carries only the sentence,
+ *   which a bundle without the bank does not have.
  */
-export function useFloorInterruptMemory({ said, leg = 0 } = {}) {
+export function useFloorInterruptMemory({ wanderer = null, said = null } = {}) {
   const written = useRef('');
-  const key = said ? `${said.speakerId}:${leg}` : '';
+  const speakerId = typeof wanderer?.seatId === 'string' ? wanderer.seatId : '';
+  const reaction = wanderer?.interrupted?.reaction ?? '';
+  // The trip's own leg, as before: one interruption is one beat.
+  const leg = wanderer?.leg ?? 0;
+  const key = speakerId && reaction ? `${speakerId}:${leg}` : '';
+  const quote = typeof said?.text === 'string' ? said.text : undefined;
 
   useEffect(() => {
     if (!key) {
@@ -85,10 +115,16 @@ export function useFloorInterruptMemory({ said, leg = 0 } = {}) {
     }
     if (written.current === key) return;
     written.current = key;
-    rememberWorkingMemoryBeat(said.speakerId, {
-      theirs: said.text,
-      interrupted: said.reaction,
-      interruptedProp: said.kind
+    rememberWorkingMemoryBeat(speakerId, {
+      /*
+       * Absent rather than empty when the room had no words for it: the store's
+       * normalizer drops a blank `theirs` anyway, and the beat is still a beat
+       * because `interrupted` carries it. A quote nobody said is the one thing
+       * this writer must never produce.
+       */
+      theirs: quote,
+      interrupted: reaction,
+      interruptedProp: wanderer?.kind
     });
     /*
      * The room's half. `colleagueId` is who you walked into and `detail` is
@@ -100,12 +136,13 @@ export function useFloorInterruptMemory({ said, leg = 0 } = {}) {
      * way back stays two, because the reactions differ.
      */
     recordOfficeLogEntry('interrupt', {
-      colleagueId: said.speakerId,
-      detail: said.reaction
+      colleagueId: speakerId,
+      detail: reaction
     });
-    // `said` is derived from the same trip as `key` and changes with it; depending
-    // on it as well would re-run this on a copy bundle swap mid-linger.
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- (reason: `key` is the identity of the fact being recorded; `said` is its payload and is stable for a given key)
+    // Everything else is derived from the same trip as `key` and changes with
+    // it; depending on `quote` as well would re-run this on a copy bundle swap
+    // mid-linger and file the collision a second time in the new language.
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- (reason: `key` is the identity of the fact being recorded; the reaction, prop and quote are its payload and are stable for a given key)
   }, [key]);
 }
 

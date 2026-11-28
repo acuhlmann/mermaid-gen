@@ -1924,15 +1924,18 @@ bundle` in `officeLocale.test.js` covers every key, present and future, for `zh-
   where facts turn into behaviour.** Slice 18 could already ruin somebody's errand
   (`goHome({ byYou: true })`, a line, a 1800 ms linger) and nothing remembered it, so
   `useDeskActions.remarkTo`'s `cap: hasWorkingMemoryFact(id) ? OFFICE_DWELL_LLM_CAP : 0` stayed at
-  zero for the one colleague with most reason to mention you. `useFloorInterruptMemory` writes the
-  beat from `interruptSpeech`'s answer — the same value the balloon draws and the narrator speaks,
-  so working memory can never quote a line nobody heard. Two things about that writer generalise.
-  It is keyed on `seatId:leg` and **clears the latch when no interruption is in flight**, because a
-  later trip by the same person restarts `leg` at 1 and a latch that never cleared swallows the
-  second collision entirely; and `interrupted` survives into the `lingering` update that follows the
-  turn for home, so a writer keyed on the trip _object_ files the same collision twice. Spend is
-  unchanged in the worst case (`OFFICE_DWELL_LLM_CAP` is 3 per visit and no new counter was added);
-  what changed is that the cap is now reachable at all.
+  zero for the one colleague with most reason to mention you. `useFloorInterruptMemory` takes the
+  **fact** off the trip and the **quote** off `interruptSpeech`'s answer — the same value the
+  balloon draws and the narrator speaks, so working memory can never quote a line nobody heard,
+  while a bundle with nothing to say still files what happened. **Until 2026-11-28 both writes hung
+  off the answer**, which reads as the one-derivation rule and is actually a record gated on a
+  translation: see § _A record gated on its own translation_. Two things about that writer
+  generalise. It is keyed on `seatId:leg` and **clears the latch when no interruption is in
+  flight**, because a later trip by the same person restarts `leg` at 1 and a latch that never
+  cleared swallows the second collision entirely; and `interrupted` survives into the `lingering`
+  update that follows the turn for home, so a writer keyed on the trip _object_ files the same
+  collision twice. Spend is unchanged in the worst case (`OFFICE_DWELL_LLM_CAP` is 3 per visit and
+  no new counter was added); what changed is that the cap is now reachable at all.
 - **A shared writer with a per-caller opt-in has a failure mode no test of the writer can find.**
   `recordWorkingMemoryIfAsked` is one function that four delivery branches call and every caller
   opts into, which is right: the ambient director must never write a beat, and a flag is how that
@@ -3619,3 +3622,66 @@ improvise two colleagues talking about nothing writes a _scene_, and scenes are 
 is about **overheard** chatter. A conversation aimed at you is the opposite case, and
 `docs/office-parody.md` § 11 is explicit that a provoked line should be generated; these lines are
 only ever dealt when nobody was asked, which is the same contract the other five banks have.
+
+### A record gated on its own translation, and the route to it that survived a retraction
+
+Landed 2026-11-28. `useFloorInterruptMemory` filed **both** of its records — the victim's
+working-memory beat and the room's office-log entry — off `interruptSpeech`'s return value, and that
+reads like the one-derivation-many-consumers rule being obeyed. It is not. That function's job is to
+produce a **sentence**, so it returns `null` whenever the bundle cannot produce one, and
+`officeFloorInterrupt.test.js` pins that silence as deliberate. Silence was the right answer for the
+balloon and the wrong one for the memory: the collision happened, they turned round, their hand is
+empty, and the room forgot all of it because nobody had written the line in that language.
+
+**The fact and the quote now come from two places.** The fact — `speakerId`, the reaction, the
+errand's prop, the leg — is read off `wanderer.interrupted`, which is where `interruptSpeech` reads
+it from to build the balloon, so nothing is derived twice and the figure, the narrator and the
+memory still cannot disagree. The quote is `said.text` **or it is absent**: there is no fallback
+phrasing, and the sentence the model reads about the circumstance was always
+`INTERRUPTION_PROMPT_LINES` in `officeWorkingMemoryStore.js`, keyed on the reaction and owned by
+that store rather than by the floor — which is exactly why a bank-less bundle still produces a
+usable beat.
+
+**The generalisation is the one worth carrying**: a writer that keys a _fact_ on a value whose
+purpose is _copy_ has made the fact conditional on a translation. The tell is a module that returns
+`null` for "nothing to say" being read by something that does not care whether anything was said.
+
+**The reachable route is one of three, and the premise this was first written on was wrong.** The
+finding as recorded in the ledger said "a bundle in which the bank is missing", which is the
+pre-2026-11-15 rule that _§ Omission is an English fall-through_ already retracted. Measured through
+the real `deepMergeLocale` path:
+
+| route                                                     | silent combinations | why                                                                |
+| --------------------------------------------------------- | ------------------- | ------------------------------------------------------------------ |
+| override **omits** `floor.interrupt`                      | 0 of 6              | merged onto English; the bank falls through, intact                |
+| override writes **`gotIt: []` / `gaveUp: []`**            | **6 of 6**          | arrays replace wholesale — the dangerous shape, and the live one   |
+| override writes a `{prop}`-only bank and drops prop names | 0 of 6              | `props.items` is an object, so the English names survive the merge |
+
+So the only way in is an **array**, which is the shape this file already names as the one that
+replaces rather than merges. Across the four shipped bundles the defect is latent — **0 of 24**
+(4 bundles × 2 reactions × 3 prop kinds) go silent today, every bank is 4 lines and only 1 of each 4
+carries `{prop}` — so a short or empty override is the whole exposure, and it is one translator's
+array away.
+
+**Three-direction red/green, disjoint by design** (`officeFloorWander.test.jsx`, +6 cases, 82 → 88).
+Revert the hook alone → the **4 new** copy-independence cases red, the whole-floor ones green.
+Revert `OfficeFloor.jsx` alone → the **4 pre-existing** whole-floor cases red and all four new ones
+green, which is the half a unit test cannot see: the new hook reads the trip, so a call site still
+passing `{ said, leg }` silently stops recording while every direct-probe case passes. Revert both →
+the same 4 as the hook alone. A one-direction proof here would have been green through a dead wire.
+
+**The visit trace is blind to this and says so.** Three generated runs after the change are
+byte-identical to the 2026-11-27 merged baseline on every counted axis (version 8, 11/11 steps,
+`speech.count` 20, `bySource` model 2 / bank 18, `throughStep7` 12, `modelTurns` 5, 22 calls all
+200, `logDigest` 10, `pageErrors: []`), and they must be: the harness runs the English bundle, where
+the bank is never empty, so the live path is untouched by construction. What the trace does confirm
+is the regression check — `intern` still ends the visit holding `interrupted: 'gotIt'` **with**
+`theirs: 'Yep, go ahead.'` in 3 of 3, so splitting the two halves did not drop the quote on the path
+that has one.
+
+**And one instrument gap found while reading those traces.** The harness's `afterwards.workingMemory`
+projection emits `interrupted` / `peeked` / `pitchDeclined` / `theirs` / `yours` and **not**
+`interruptedProp`, so the trace cannot see the errand half of an interrupt beat at all — the field
+`unfinishedErrandFrom` reads is pinned only in the suite. That is the instrument, not the product;
+it is a ledger row rather than a fix, because an eleven-step visit with a `blocked-by-paths` harness
+ask already open is not the place to grow a projection.
