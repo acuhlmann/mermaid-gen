@@ -4,7 +4,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import OfficeFloor from '../src/components/OfficeFloor.jsx';
 import FloorWanderer from '../src/components/officeFloor/FloorWanderer.jsx';
 import { useFloorWander } from '../src/components/officeFloor/useFloorWander.js';
-import { officeChromeCopy } from '../src/utils/officeCast.js';
+import { OFFICE_CHROME_COPY, officeChromeCopy } from '../src/utils/officeCast.js';
+import { deepMergeLocale } from '../src/i18n/deepMergeLocale.js';
 import { OFFICE_FLOOR_TEST_MIDDAY, renderFloor } from './helpers/officeFloorTestUtils.jsx';
 import {
   _resetWanderHabitsForTests,
@@ -1894,6 +1895,19 @@ describe('the errand you ruined', () => {
       vi.useFakeTimers({ shouldAdvanceTime: true });
     });
 
+    /**
+     * One trip, shared by every case below, because the fact under test *is*
+     * the trip: `gaveUp` is the beat that owes anybody anything, and it is the
+     * one the whole-floor route cannot produce (a jsdom walk settles in the
+     * tick it starts, so the figure is always already standing at the prop).
+     */
+    const RUINED_PRINTER_TRIP = Object.freeze({
+      seatId: 'dinesh',
+      kind: 'printer',
+      leg: 1,
+      interrupted: { reaction: 'gaveUp', roll: 0.25 }
+    });
+
     it('turns a ruined errand into somewhere they go back to', () => {
       /*
        * The whole chain with nothing stubbed in the middle: the line the room
@@ -1908,14 +1922,11 @@ describe('the errand you ruined', () => {
        * produce, since a jsdom walk settles in the tick it starts and the
        * figure is always already standing at the prop.
        */
-      const said = interruptSpeech(
-        { seatId: 'dinesh', kind: 'printer', interrupted: { reaction: 'gaveUp', roll: 0.25 } },
-        FLOOR_COPY()
-      );
+      const said = interruptSpeech(RUINED_PRINTER_TRIP, FLOOR_COPY());
       expect(said.kind).toBe('printer');
 
       function Probe() {
-        useFloorInterruptMemory({ said, leg: 1 });
+        useFloorInterruptMemory({ wanderer: RUINED_PRINTER_TRIP, said });
         return null;
       }
       render(<Probe />);
@@ -1924,6 +1935,134 @@ describe('the errand you ruined', () => {
         kind: 'printer',
         weight: 3
       });
+    });
+
+    /**
+     * …and the same chain with the room struck dumb.
+     *
+     * `interruptSpeech` returns `null` for a bundle that cannot produce a line
+     * for the reaction, and both writes used to hang off that answer — so the
+     * room forgot a collision everybody saw because a *translation* was short.
+     * The fact is the trip's and the sentence is the room's; only the second one
+     * is allowed to be absent.
+     *
+     * **The bundle is built the way a translator could actually ship it**, and
+     * that is the whole reason this is a reachable state rather than a
+     * hypothetical. An override that *omits* `floor.interrupt` falls through to
+     * English (the 2026-11-15 merge finding), so omission can never empty the
+     * bank. An override that writes an **array** replaces it wholesale — the
+     * shape `docs/agents/domains/office.md` already names as the dangerous one
+     * — so `gotIt: []` really does leave the floor with nothing to say.
+     */
+    const mute = () =>
+      deepMergeLocale(OFFICE_CHROME_COPY, {
+        floor: { interrupt: { gotIt: [], gaveUp: [] } }
+      }).floor;
+
+    it('says nothing when the bundle has no bank — that part is deliberate', () => {
+      expect(interruptSpeech(RUINED_PRINTER_TRIP, mute())).toBeNull();
+    });
+
+    it('still remembers the collision when the bundle has no line for it', () => {
+      const said = interruptSpeech(RUINED_PRINTER_TRIP, mute());
+
+      function Probe() {
+        useFloorInterruptMemory({ wanderer: RUINED_PRINTER_TRIP, said });
+        return null;
+      }
+      render(<Probe />);
+
+      const [beat, ...rest] = getWorkingMemoryWith('dinesh').beats;
+      expect(rest).toEqual([]);
+      expect(beat.interrupted).toBe('gaveUp');
+      expect(beat.interruptedProp).toBe('printer');
+      // The circumstance is this store's own copy, keyed on the reaction, so it
+      // survives a bundle that cannot say anything about it.
+      expect(workingMemoryPromptLines('dinesh')).toContain(
+        'the user got in the way of your errand; you went back to your desk empty-handed'
+      );
+      // And the errand is still owed, which is the whole point of keeping it.
+      expect(unfinishedErrandFrom(getWorkingMemoryWith('dinesh').beats)).toEqual({
+        kind: 'printer',
+        weight: 3
+      });
+    });
+
+    it('quotes nothing rather than inventing a line nobody said', () => {
+      /*
+       * The other half of the same claim, and the one that would break if a
+       * later rung "fixed" the silence with a fallback phrasing: a beat may
+       * carry no quote at all, and `workingMemoryPromptLines` must not grow a
+       * `they said:` bullet out of thin air.
+       */
+      function Probe({ said }) {
+        useFloorInterruptMemory({ wanderer: RUINED_PRINTER_TRIP, said });
+        return null;
+      }
+      render(<Probe said={interruptSpeech(RUINED_PRINTER_TRIP, mute())} />);
+
+      const [beat] = getWorkingMemoryWith('dinesh').beats;
+      expect(beat.theirs).toBeUndefined();
+      expect(workingMemoryPromptLines('dinesh').some((line) => line.includes('said:'))).toBe(false);
+      // Against the arm that has a bank: the quote appears, and it is the line
+      // the room drew rather than a second roll out of it.
+      cleanup();
+      _resetOfficeWorkingMemoryForTests();
+      const drawn = interruptSpeech(RUINED_PRINTER_TRIP, FLOOR_COPY());
+      render(<Probe said={drawn} />);
+      expect(getWorkingMemoryWith('dinesh').beats[0].theirs).toBe(drawn.text);
+    });
+
+    it('files it in the room\u2019s log too, bank or no bank', () => {
+      /*
+       * The public half, which has even less business being gated on copy: the
+       * collision happened in the middle of an open-plan floor whatever
+       * language the floor is in.
+       */
+      function Probe({ said }) {
+        useFloorInterruptMemory({ wanderer: RUINED_PRINTER_TRIP, said });
+        return null;
+      }
+      render(<Probe said={interruptSpeech(RUINED_PRINTER_TRIP, mute())} />);
+
+      // Read as a third party: the interruption is public, the line is not.
+      const digest = getOfficeLogDigest({ audience: 'gilfoyle' });
+      expect(digest).toHaveLength(1);
+      expect(digest[0]).toContain(
+        "the user got in dinesh's way and they went back to their desk empty-handed"
+      );
+    });
+
+    it('is still one beat per interruption with no line to key on', () => {
+      /*
+       * The latch moved from the sentence to the trip, so this is where that
+       * move could have gone wrong: the same trip rendered twice must file one
+       * fact, and a second leg must file a second.
+       */
+      function Probe({ wanderer }) {
+        useFloorInterruptMemory({ wanderer, said: null });
+        return null;
+      }
+      const view = render(<Probe wanderer={RUINED_PRINTER_TRIP} />);
+      view.rerender(<Probe wanderer={{ ...RUINED_PRINTER_TRIP }} />);
+      expect(getWorkingMemoryWith('dinesh').beats).toHaveLength(1);
+
+      view.rerender(<Probe wanderer={{ ...RUINED_PRINTER_TRIP, leg: 2 }} />);
+      expect(getWorkingMemoryWith('dinesh').beats).toHaveLength(2);
+    });
+
+    it('writes nothing at all for a trip nobody walked into', () => {
+      function Probe() {
+        useFloorInterruptMemory({
+          wanderer: { ...RUINED_PRINTER_TRIP, interrupted: null },
+          said: null
+        });
+        return null;
+      }
+      render(<Probe />);
+
+      expect(hasWorkingMemoryFact('dinesh')).toBe(false);
+      expect(getOfficeLogDigest()).toEqual([]);
     });
   });
 });
