@@ -44,10 +44,10 @@ Priority list (by edit churn × LOC):
 2. `apps/server/src/agents/mermaidLangChainAgent.js` (~1 156 LOC) — once
    `ToolApplyResultSchema` (ADR-0005's sibling work) is wired everywhere,
    the agent boundary is fully typed.
-3. `apps/server/src/mcp/mcpServer.js` (~496 LOC) — per-tool split in progress
-   (ADR-0005); diagram-session, collaboration-insight, and agent-handshake tools
-   already live in sibling `register*.js` modules; convert remaining inline tools as
-   each lands in `mcp/tools/`.
+3. `apps/server/src/mcp/mcpServer.js` (~309 LOC) — per-tool split in progress
+   (ADR-0005); diagram-session, collaboration, session-resource, and navigation tools
+   already live in sibling `register*.js` modules; convert remaining registration glue
+   as each lands in `mcp/tools/`.
 4. ✅ `apps/web/src/state/diagramStore.js` (~174 LOC) — ADR-0005 slices 1–4 landed;
    remaining REST submitter bundle may move out later (see balanced-coupling §5).
 5. `apps/web/src/ArchiSlop.jsx` (~1 028 LOC, `App.jsx` is a 12-line wrapper) —
@@ -184,9 +184,19 @@ typecheck:strict` and `scripts/verify-strict-islands.mjs`.
   `scripts/verify-strict-islands.mjs` — the ADR-0006 priority list and
   `docs/guide/coding-agents.md` point at those files rather than repeating a number that
   drifts nightly.
-- **`mcpServer.js` hub LOC** remains **~496** after the 2026-11-18
-  `registerMcpSessionNavigationTools` extraction (already recorded in ADR-0005 and the
-  2026-11-14 note above).
+- **`mcpServer.js` hub LOC** was still documented as **~496** here while ADR-0005 and
+  `verify-monolith-loc-register` already measured **~309** after the 2026-11-25 session /
+  navigation `register*` extractions — corrected in this entry.
+
+### 2026-11-28 — MCP hub size + strict-island counts
+
+- **`mcpServer.js` priority item** and the 2026-11-21 note now read **~309 LOC** (measured by
+  `verify-monolith-loc-register` / `verify:ratchet`), matching ADR-0005 and
+  `docs/guide/coding-agents.md`.
+- **Strict islands (measured):** `apps/web/tsconfig.strict.json` lists **44** files
+  (`goIntentInsightTitle.ts`, `insightNowStatus.ts` added 2026-11-24 per the ratchet recipe);
+  `apps/server/tsconfig.strict.json` lists **33**. Counts stay in the tsconfig files and
+  `npm run verify:strict-islands` rather than in this ADR's priority list.
 
 ## Consequences
 

@@ -1,7 +1,6 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import OfficeFloor from '../src/components/OfficeFloor.jsx';
 import FloorWanderer from '../src/components/officeFloor/FloorWanderer.jsx';
 import { useFloorWander } from '../src/components/officeFloor/useFloorWander.js';
 import { OFFICE_CHROME_COPY, officeChromeCopy } from '../src/utils/officeCast.js';

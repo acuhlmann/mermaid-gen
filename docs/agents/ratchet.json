@@ -70,9 +70,9 @@
         "reason": "2026-11-17: 237→241 — four upstream complexity/unused-var warnings on main since 2026-11-15 (bench/agent scripts); not introduced by this TS-leaves diff."
       },
       "apps/web": {
-        "budget": 855,
+        "budget": 856,
         "initial": 851,
-        "reason": "2026-11-25: 835→855 — upstream office-life merges on main since 2026-11-24 (#953/#955/#958 pair-huddle / visit-trace); not introduced by this mcpServer coupling split."
+        "reason": "2026-11-28: 855→856 — net +1 after fixing two mechanical warnings in interrupt-memory wiring (office-life #972/#973 on main); budget tracks measured count."
       }
     },
     "strictIslandFiles": {
@@ -94,9 +94,9 @@
         "reason": "2026-11-26: 467→472 — measured suite file growth on main since 2026-11-22."
       },
       "cases": {
-        "budget": 5598,
+        "budget": 5607,
         "initial": 3675,
-        "reason": "2026-11-27: 5593→5598 — measured suite growth on main since 2026-11-26."
+        "reason": "2026-11-28: 5598→5607 — measured suite growth on main since 2026-11-27."
       }
     }
   }
