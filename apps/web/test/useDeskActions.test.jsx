@@ -484,7 +484,6 @@ describe('useDeskActions', () => {
     const { result } = renderHook(() => useDeskActions(BASE_PARAMS));
 
     for (let i = 0; i < DESK_LLM_CAP; i += 1) {
-      // eslint-disable-next-line no-await-in-loop -- desk pings are sequential
       await act(async () => {
         await result.current.imSomeone('intern');
         _resetForTests();

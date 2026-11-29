@@ -154,6 +154,7 @@ describe('talkAnswererFrom — the thumb, and where it must not reach', () => {
     const open = sweep(n, (r) => talkAnswererFrom(DESK_IM_CAST, ['gilfoyle'], () => r));
     expect(open.get('gilfoyle')).toBeLessThan(n / 2);
     // Nobody is ever silenced by it, either.
+    expect(DESK_IM_CAST.length).toBeGreaterThan(0);
     for (const id of DESK_IM_CAST) expect(open.get(id)).toBeGreaterThan(0);
   });
 

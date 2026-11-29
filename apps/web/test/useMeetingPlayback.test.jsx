@@ -251,7 +251,7 @@ describe('useMeetingPlayback', () => {
 
   it('threads the escalation venue into the request and the meeting state', async () => {
     const fetchMock = vi.fn(async (_url, init) => {
-      const body = JSON.parse(String(init?.body ?? '{}'));
+      const _body = JSON.parse(String(init?.body ?? '{}'));
       return {
         ok: true,
         json: async () => ({ script: SCRIPT })
@@ -270,7 +270,7 @@ describe('useMeetingPlayback', () => {
 
   it('defaults the venue to a working group and omits it from the request', async () => {
     const fetchMock = vi.fn(async (_url, init) => {
-      const body = JSON.parse(String(init?.body ?? '{}'));
+      const _body = JSON.parse(String(init?.body ?? '{}'));
       return {
         ok: true,
         json: async () => ({ script: SCRIPT })

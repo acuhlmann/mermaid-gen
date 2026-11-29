@@ -91,6 +91,10 @@ test('no signal field accepts an arbitrary string', () => {
 });
 
 test('content types track the canonical slot enum', () => {
+  assert.ok(
+    ContentTypeSchema.options.length > 0,
+    'ContentTypeSchema must enumerate at least one diagram slot'
+  );
   for (const contentType of ContentTypeSchema.options) {
     assert.equal(UxSignalSchema.safeParse({ ...EXAMPLES.run_stop, contentType }).success, true);
   }
