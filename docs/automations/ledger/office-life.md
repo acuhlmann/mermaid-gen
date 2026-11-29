@@ -354,6 +354,133 @@ axis reads. Both were reverted before the commit.
 
 | 2026-11-28 | Queue 1 family read as a correctness bug in the machinery of question 1 ("afterwards"), not as a new fact — `interrupt-records-are-gated-on-the-copy`: the room forgot a collision because a **translation** was short, and the premise the finding was filed on had been retracted | **Three generated traces, byte-identical to each other and to 2026-11-27's merged baseline on every counted axis — and that is the correct reading, not a null result.** Version **8**, **11/11** steps `ok`, `verdict: generated`, `askedTheModel`/`answeredByModel` **5/5**, **22** calls all 200 (3 × `/moment`, 2 × `/huddle`, 17 × `/speak`), `speech.count` **20** (narration 13 / interrupt 1 / dwell 1 / talk 1 / shopTalk 1 / peek 1 / walkby 2), `bySource` **model 2 / bank 18**, `throughStep7` **12** (narration 9 / interrupt 1 / dwell 1 / talk 1; model 2 / bank 10), `modelTurns` **5**, `afterwards.workingMemory` = `jared` / `facilities` / `greybeard` / `gilfoyle` / `dinesh` / `intern`, `afterwards.logDigest` **10**, `pageErrors: []`, visit **83.8 / 80.9 / 80.3 s**. **The harness runs the English bundle, where the bank is never empty, so the live path is untouched by construction and the trace cannot move** — what it is good for here is the regression check, and it passes: `intern` still ends the visit holding `interrupted: 'gotIt'` **with** `theirs: "Yep, go ahead."` in 3 of 3, so splitting the fact from the quote did not drop the quote on the path that has one. The measurements that _can_ see the slice are a **merge-route sweep** (3 routes × 6 combinations, plus 24 combinations across the four shipped bundles) and a **three-direction red/green with disjoint failure sets**, below. JSON under the table. | New: **6** in `officeFloorWander.test.jsx` (**82 → 88**). **Red in three directions, and the sets do not overlap.** Revert **only** `useFloorInterruptMemory.js` → **exactly the 4 new** copy-independence cases red, all four whole-floor cases green. Revert **only** `OfficeFloor.jsx` → **exactly the 4 pre-existing** whole-floor cases red (`leaves a mark…`, `remembers which errand…`, `records it once…`, `files it in the shared log…`) with all four new cases green — the half a unit probe cannot see, because the new hook reads the trip and a call site still passing `{ said, leg }` stops recording silently. Revert both → the same 4 as the hook alone. Preamble green before and after — `test:floor` 38/679 → 38/685, blast bundle 45/727 → 45/733, content ladder 19/470, shared 451, server `office` 66; `npm run check` exit 0. | #972 | Branch `claude/zealous-allen-8yvulu` (the cloud runner's designated branch; `--preflight` rides on the `office life:` title prefix — see **Locked**). Preflight **OK on the first try**, `list_issues` held only `#452` (the digest log) so the backlog was empty of office work, and `routine:guard --filings` reported **0 open repo-wide, 0 filed / 1 closed in 24h**. **The slice: both of the interrupt hook's records hung off `interruptSpeech`'s answer, which returns `null` whenever the bundle cannot produce a sentence** — so a short bank meant the collision with the most witnesses on this floor was filed nowhere, and the dwell gate it exists to open stayed shut. Four things are load-bearing. (1) **The fix is a split, not a fallback**: the fact (`speakerId`, reaction, `interruptedProp`, `leg`) comes off `wanderer.interrupted` — where `interruptSpeech` reads it from, so nothing is derived twice — and the quote is `said.text` **or absent**, never invented, which one of the new cases pins by asserting `workingMemoryPromptLines` grows no `said:` bullet. The circumstance sentence was always `INTERRUPTION_PROMPT_LINES` in the store, keyed on the reaction, which is why a bank-less bundle still yields a usable beat. (2) **The todo's premise was wrong and is retracted here**: it said "a bundle in which the bank is missing", which is the pre-11-15 rule `Omission is an English fall-through` already overturned — an override that _omits_ `floor.interrupt` falls through to English and goes silent **0 of 6**. The live route is an **array** (`gotIt: []` → **6 of 6** silent), the one shape this domain already names as replacing rather than merging; and the third candidate route, a `{prop}`-only bank with prop names dropped, is **0 of 6** because `props.items` is an object and survives the merge. **So the test was rewritten to build the bundle the way a translator could actually ship it**, through the real `deepMergeLocale`, rather than the hypothetical shape the first draft used. (3) **Latent today, and the number says how latent**: **0 of 24** combinations (4 bundles × 2 reactions × 3 prop kinds) go silent, every bank is 4 lines and only 1 of each 4 carries `{prop}` — the exposure is a short override, not the shipped copy, and saying that plainly is better than either overclaiming a live bug or filing the whole thing as hypothetical. (4) **The generalisation, which is the part that outlives this hook**: a writer that keys a _fact_ on a value whose purpose is _copy_ has made the fact conditional on a translation; the tell is a module returning `null` for "nothing to say" being read by something that does not care whether anything was said. The other four floor memory writers were swept for the shape — `useFloorPeekMemory` keys on the colleague, `useFloorPropUse` on the prop kind — and this was the only instance. Spend: **zero in the product** — no cap, no counter, no new LLM call, no locale key, no wire field, no schema change, no new module, and no new suite (the blast wall: new cases went into the existing `officeFloorWander.test.jsx`). The probe lived in the scratchpad and was deleted before commit; the harness's own output never entered the diff. Baselines re-measured, not quoted: `officeCast.js` **2717**, `OfficeFloor.css` **2048**, `OfficeLayer.jsx` **1945**, `officeFloorPlan.js` **1096**, harness **2687**, blast suites **41**. One Short-form entry amended **with a pointer to the retraction** + one full section in the domain file. Four rows below. Opened ready with auto-merge enabled at opening (shelf rule 3). |
 
+| 2026-11-29 | Queue 13's inverse at the last door it had not reached (question 1 — "afterwards") — `errand-settled-leaves-no-mark`: the floor kept every _Not today_ and forgot every errand actually run, and the case defending that was a comment arguing one thing under a matcher asserting another | **Three generated traces, byte-identical to each other and to 2026-11-28's merged baseline on every counted axis — and that is the correct reading rather than a null result.** Version **8**, **11/11** steps `ok`, `verdict: generated`, `askedTheModel`/`answeredByModel` **5/5**, **22** calls all 200 (3 × `/moment`, 2 × `/huddle`, 17 × `/speak`), `speech.count` **20** (narration 13 / interrupt 1 / dwell 1 / talk 1 / shopTalk 1 / peek 1 / walkby 2), `bySource` **model 2 / bank 18**, `throughStep7` **12**, `modelTurns` **5**, `peek.isTheBankLine` **true**, `walkby` (declined 1 / taken 0 / `beatWritten` true), `email.source` **model**, `pair` `{partner: 5, you: 1}` with `beatWritten` / `quotesYou` / `roomKnows` all **true**, `read.cards` **2**, `afterwards.workingMemory` = `jared` / `facilities` / `greybeard` / `gilfoyle` / `dinesh` / `intern`, `logDigest` **10**, `pageErrors: []`, visit **86.2 / 83.3 / 82.9 s** against last night's 83.8 / 80.9 / 80.3 on a busier host. **The fixed visit cannot see this slice by construction, and predictably so**: a soft errand exists only once you press the inbox CTA on an email carrying an `errand` marker, and step 10 _writes_ mail rather than reading Linda's — so the three runs are the regression check and the measurements are an **answer sweep** over all five answerable offers plus a **three-direction red/green** whose failure sets separate the two validators. JSON and both measurements under the table. | New: **7** — 4 unit + 1 end-to-end in `officeErrand.test.jsx` (**28 → 33**) and 2 in `officeWorkingMemoryStore.test.js` (**51 → 53**), plus the `errandRun` row the `BOOLEAN_ARMS` sweep's own comment demands of every new boolean beat field. **Red in three directions, and the messages are the interesting part.** Revert **only** `officeAmbienceStorage.js` → **8** red, failing with `expected false to be true`: the write-side validator drops an unknown field, so the beat is empty and `hasWorkingMemoryFact` never becomes true at all. Revert **only** `officeWorkingMemoryStore.js` → the same **8**, failing with `expected [] to deeply equal [ … ]`: the fact is stored and has no sentence. Revert **only** `OfficeLayer.jsx` → **exactly 1**, the end-to-end Slop Chat™ case, with all six unit cases green — the half a unit probe cannot see. The BOOLEAN_ARMS companion assertion (`expected 0 to be greater than 0`) fires in both store directions, which is what it exists for. Preamble green before and after — `test:floor` 38/685 → 38/685, blast bundle 45/733 → 45/738, content ladder 19/470 → 19/477 (+7: the ladder carries both changed suites), shared `office` 451, server `office` 66; `npm run precommit` OK; `npm run check` exit 0. | #PRNUM | Branch `claude/zealous-allen-hzhnrx` (the cloud runner's designated branch; `--preflight` rides on the `office life:` title prefix — see **Locked**). Preflight **OK on the first try** for the thirteenth firing running: #972 merged (`94570be`), `improve` landed #973/#974 on top of it, open issues held only `#452` (the digest log) so the backlog was empty of office work — **#966, this rung's filing of 2026-11-26, has been closed** — and `routine:guard --filings` reported **0 open repo-wide, 0 filed / 0 closed in 24h**. § 8's **Debts** list was read next and holds nothing that is not by-design, `improve`'s, or a measurement somebody declined with a reason. The last three rows were the huddle bank, the log digest's point of view and the interrupt hook, so the errand was the one memory edge they had not touched. **The slice: the errand's yes was the last answer on this floor that left nothing behind, and the sentence that kept it that way is in `officeErrandMemory.js`'s own header** — _"every refusal on this floor has content except this one"_, which names the module's **subject** rather than its rule, so the other answer to the same question never came up. Walking over and saying anything to the person Linda sent you to (or typing at them in Slop Chat™ — `settleErrandWith` treats the two identically, ADR-0011 rule 1) cleared the errand, paid 5 XP, filed a public `errand` line in the log, and wrote **nothing** on the one person who had asked. Five things are load-bearing. (1) **The number, and that it is two numbers**: driving all ten presses of the floor's five answerable offers through the real memory modules, refusals recorded **5 of 5** before and after, acceptances **4 of 5 → 5 of 5** — the single "all five refusals leave something behind" figure the 2026-10-25 slice left behind is exactly what made this look finished. (2) **The test defending the gap argued something narrower and correct.** `it('is the opposite of settling it, which writes no beat at all')` carried the comment _"settling and refusing must not look the same in memory"_, which is right and which two distinct lines satisfy; `hasWorkingMemoryFact('hr') === false` asserts a great deal more. Rewritten to its own claim, not deleted — this is the fourth instance of the class (11-17's matcher, 11-20's header bucket, 11-28's copy-keyed record) and the tell has been different every time. (3) **The line says they went and never what they said**: `settleOfficeErrand` deliberately does not inspect the sentence, so the office cannot tell whether you raised the subject and neither can the beat without stating a delta the prompt cannot check. (4) **Two booleans, not one field with a value** — the `pitchTaken` / `pitchDeclined` model, pinned by a case in which an asker you put off at 09:00 and obliged at 09:05 holds both in order. (5) **A new boolean beat field is a four-place edit**: typedef, prompt-line push, `normalizeWorkingMemoryBeat` **and** its emptiness predicate, plus `BOOLEAN_ARMS`; the three enum-driven families sweep themselves and a boolean is enumerable nowhere. Spend: **zero in the product** — no cap, no counter, no new LLM call, no locale key (the beat is prompt context, English by the same decision as the digest), no wire field, no schema change, no new module and no new suite (the blast wall: the new cases went into two existing suites). What becomes _reachable_ is the existing `OFFICE_DWELL_LLM_CAP` reserve for the asker, exactly as the drop already made it in 2026-10-25 — a fact to speak from, not a new call site. The probe lived in `apps/web/test/` for one run and was deleted before commit; the harness's `.office-visit` folder never entered the diff. `OfficeLayer.jsx` is **1945 lines before and after** — the comment was trimmed by the line the import cost, because growing a monolith to land a one-line swap is the trade this playbook refuses. Baselines re-measured, not quoted: `officeCast.js` **2717**, `OfficeFloor.css` **2048**, `OfficeLayer.jsx` **1945**, `officeFloorPlan.js` **1096**, `officeErrandMemory.js` **100** (54 + 46, all of it header and the new function), harness **2687**, blast suites **41**. One Short-form entry amended + one full section in the domain file. Four rows below. Opened ready with auto-merge enabled at opening (shelf rule 3). |
+
+### 2026-11-29 sweep, red/green and traces (the measurements for this slice)
+
+**The sweep is the measurement, and its shape is the finding.** It is a throwaway probe (one run in
+`apps/web/test/`, deleted before commit) that enumerates every **answerable offer** on this floor —
+a surface where the room asks you something, both answers are reachable, and a press handler calls a
+memory module — and drives all ten presses through the real modules, reading
+`workingMemoryPromptLines(asker)` after each. No hand-built beats: the question is what the handlers
+actually write, and a probe that writes its own beats would be testing the store instead of the room.
+
+```json
+{
+  "offers": 5,
+  "before": { "refusalsRecorded": "5 of 5", "acceptancesRecorded": "4 of 5" },
+  "after": { "refusalsRecorded": "5 of 5", "acceptancesRecorded": "5 of 5" },
+  "rows": [
+    {
+      "offer": "walk-by pitch",
+      "no": "you came over with a suggestion; the user did not take it",
+      "yes": "the user took your suggestion earlier"
+    },
+    {
+      "offer": "coffee break",
+      "no": "you asked the user along for a coffee; they stayed at their desk and you went anyway",
+      "yes": "the user came along to your coffee break"
+    },
+    {
+      "offer": "cubicle battle",
+      "no": "you wanted the user in on an argument; they walked away and it carried on without them",
+      "yes": "the user came in on your argument"
+    },
+    {
+      "offer": "meeting invite",
+      "no": "you put a meeting on the user's calendar; they did not go to it",
+      "yes": "you put a meeting on the user's calendar; they went to it"
+    },
+    {
+      "offer": "soft errand",
+      "no": "you sent the user to have a word with somebody; they let it go",
+      "yes": "null → you sent the user to have a word with somebody; they went and had it"
+    }
+  ],
+  "reading": "one offer of five was answerable only in the negative, and it is the oldest of the five"
+}
+```
+
+**Why it is two numbers and not one.** The 2026-10-25 row's figure was _"of the five player-side
+refusals the room has, all five now leave something behind"_, and that sentence is still true — it is
+also the reason this gap read as closed for five weeks. A refusal count cannot fail for a missing
+acceptance. Re-measure both columns, or the sweep is a sensor whose subject is half of its class,
+which is this domain's oldest recurring defect wearing its fourth hat.
+
+### Red/green, three directions
+
+```json
+{
+  "new cases": {
+    "officeErrand.test.jsx": "28 → 33 (4 unit + 1 end-to-end)",
+    "officeWorkingMemoryStore.test.js": "51 → 53, plus the errandRun row in BOOLEAN_ARMS"
+  },
+  "revert only apps/web/src/utils/officeAmbienceStorage.js": {
+    "red": 8,
+    "message": "expected false to be true",
+    "reading": "the write-side validator drops an unknown field, so the beat normalizes to empty and is never stored — hasWorkingMemoryFact stays false"
+  },
+  "revert only apps/web/src/state/officeWorkingMemoryStore.js": {
+    "red": 8,
+    "message": "expected [] to deeply equal [ … ]",
+    "reading": "the fact is stored and has no sentence; same count as above, different failure, which is what tells the two rungs apart"
+  },
+  "revert only apps/web/src/components/OfficeLayer.jsx": {
+    "red": 1,
+    "case": "settling it in Slop Chat leaves the asker knowing you went",
+    "reading": "all six unit cases green — the half a unit probe cannot see, and the reason the end-to-end case exists"
+  },
+  "companion assertion": "BOOLEAN_ARMS' own `expect(own.length).toBeGreaterThan(0)` fires in both store directions (`expected 0 to be greater than 0`), which is exactly what it was written for",
+  "reading": "the one-case direction is a subset of the eight; what it buys is isolating the call site from the data path"
+}
+```
+
+### Traces
+
+```json
+{
+  "runs": "3 after, one arm; the before arm is 2026-11-28's merged after-arm, which is this code minus the diff",
+  "version": 8,
+  "mode": {
+    "llmConfigured": true,
+    "verdict": "generated",
+    "askedTheModel": 5,
+    "answeredByModel": 5,
+    "apiCallsTotal": 22
+  },
+  "visit": "11/11 steps ok in all three",
+  "speech": {
+    "count": 20,
+    "byChannel": "narration 13 / interrupt 1 / dwell 1 / talk 1 / shopTalk 1 / peek 1 / walkby 2",
+    "bySource": { "model": 2, "bank": 18 },
+    "throughStep7": 12,
+    "modelTurns": 5
+  },
+  "peek": { "isTheBankLine": true, "beatWritten": true },
+  "walkby": { "declined": 1, "taken": 0, "beatWritten": true },
+  "email": { "source": "model", "beatWritten": true },
+  "pair": {
+    "turnsByRole": { "partner": 5, "you": 1 },
+    "beatWritten": true,
+    "quotesYou": true,
+    "roomKnows": true
+  },
+  "afterwards": {
+    "workingMemory": ["jared", "facilities", "greybeard", "gilfoyle", "dinesh", "intern"],
+    "logDigest": 10
+  },
+  "moved": "nothing — byte-identical to the 2026-11-28 merged baseline on every counted axis",
+  "reading": "the visit has no soft errand and cannot have one: an errand exists only after the inbox CTA is pressed on an email carrying an `errand` marker, and step 10 writes mail rather than reading Linda's. Structural blindness, not a report hole — the seventh on the record, and no field would fix it",
+  "pageErrors": [],
+  "durationMs": [86181, 83289, 82895]
+}
+```
+
+**One reading worth keeping.** The three durations are 2.5–3 s longer than last night's on the same
+eleven steps, and nothing in the diff runs during a visit — `errandRun` is written by a handler the
+visit never reaches. That is the ledger's own rule about `durationMs` being a property of the host:
+it is not an axis, and a row that read 83.8 → 86.2 as a cost would have invented one.
+
 ### 2026-11-28 sweep, red/green and traces (the measurements for this slice)
 
 **The sweep is the measurement that decides whether this was a bug or a hypothetical**, and it is a
@@ -4086,6 +4213,10 @@ number, with the spec in this ledger first. The row above is that spec's first h
 | `pr-number-cannot-be-backfilled-into-its-own-row` | **recorded** 2026-11-28 | Tonight's firing wrote `| #PR |` in its run row, pushed, opened the PR, enabled auto-merge, then pushed the number — and **the squash had already landed**, at the first commit, 18:54:17Z, so `main` briefly carried the placeholder and the number had to arrive in a second PR. This is not a slip in the order of operations; it is a **consequence of ADR-0018** that nothing on this shelf had written down: `--auto` enabled at opening merges the moment the six required checks go green, which on a docs-and-one-hook diff is seconds, so there is no window in which the number is both known and still pushable to the same branch. Every earlier row here carries its number because those runs raced and won, not because the sequence is sound. **Two shapes work and the cheap one is the first**: leave the column as the branch name or `—` and let the number live in the PR body, where a reader following a row actually clicks through; or accept a trailing ledger-only PR, as this run did. What does **not** work is the obvious-looking third — holding auto-merge until the backfill lands — because rule 3 is explicit that the merge is GitHub's job from the opening, and this shelf has the worst record on the shelf of stranded drafts. **And the recovery has its own trap**: restarting the branch from the new `main` and force-pushing is what the git rules permit for merged history, but the sandbox's auto-mode classifier **refuses a force-push**, so the route that works here is `git merge origin/main` into the branch as it stands and resolving the one-line ledger conflict in favour of the branch. Recorded rather than fixed: the column's shape is the playbook's, and playbooks are `improve`'s. |
 
 | `fact-gated-on-copy-is-a-class-and-this-was-its-only-instance` | **recorded** 2026-11-28 | The sweep nobody is owed twice. All five floor-side memory writers were read for the shape before the fix was written: `useFloorPeekMemory` keys on the colleague id, `useFloorPropUse` on the prop kind, and `OfficeLayer.jsx`'s two inline `markWorkingMemoryPitchTaken` calls key on the card's own colleague — so `useFloorInterruptMemory` was the only writer keyed on a rendered sentence. A sensor for the class would have to recognise "this value is copy", which is not derivable from a call site, so this is a reading rule rather than a test: **a module that returns `null` for "nothing to say" must not be the thing a record is keyed on.** | One entry per `colleagueId` means the same partner opens with the same sentence on every backendless visit, where the other banks deplete with `pickUnseenTemplate`. Deliberate, for two reasons: a huddle is at most a handful per session (the chip is one row per mascot) so repetition is far rarer than an IM bank's, and a draw would put RNG and a seen-template store into a module that currently has neither — the state the shop-talk slice declined. If a second line per person is ever wanted, the cheap shape is the walk-by bank's two-step draw (speaker, then their unseen lines), not a wider bank. |
+| `errand-settled-leaves-no-mark` | **done** 2026-11-29 | Queue 13's inverse at the last door it had not reached. `settleOfficeErrandWithMemory` (`apps/web/src/utils/officeErrandMemory.js`) writes `errandRun` on `fromId`; `settleErrandWith` in `OfficeLayer.jsx` calls it instead of the bare store, so both send paths — walking over and typing in Slop Chat™ — settle it identically (ADR-0011 rule 1). Answer sweep: refusals 5 of 5 unchanged, acceptances **4 of 5 → 5 of 5**. |
+| `answer-sweep-is-two-columns-not-one` | **recorded** 2026-11-29 | The durable half, and the reason this gap survived five weeks in plain sight. 2026-10-25's row left the number as _"of the five player-side refusals, all five now leave something behind"_ — true, and unable to fail for a missing **acceptance**. Four of the five offers had both answers recorded; the oldest had only the no. **Re-measure both columns**: a sweep whose subject is half its class is the defect this domain has now met in four different costumes (a matcher that over-asserts, a header bucket, a record keyed on copy, and a count that only ever looks one way). |
+| `module-header-named-its-subject-not-its-rule` | **recorded** 2026-11-29 | The fifth costume, worth separating from 11-20's because the artefact is different. `officeInviteMemory.js` put a yes in a bucket labelled "not a refusal"; `officeErrandMemory.js` simply said _"every refusal on this floor has content except this one"_ — a true sentence describing the module's **subject**, which then framed every later reading of it. Both headers are now written to the rule ("answering … either way"). The reading rule: **when a module header names a category rather than an invariant, ask what the other members of the category are** — the answer is usually a door nobody has walked through. |
+| `visit-cannot-see-an-errand-answer` | pending (instrument) | The seventh structural blindness, and the one no field fixes. A soft errand exists only after the inbox CTA is pressed on an email carrying an `errand` marker; the fixed visit's step 10 **writes** mail rather than reading Linda's, and the eleven steps never press a CTA. So neither answer to an errand is reachable and three generated traces come back byte-identical by construction. A twelfth step could seed the email and press it — it needs its own run per the harness header's rule, and it would be the first step whose subject is the **inbox** rather than the floor, so price what it retires from `read.cards` before proposing it. `afterwards.workingMemory`'s beat projection also carries none of the five answer booleans; adding them buys nothing while no step reaches a door. |
 
 ## Open observations
 

@@ -224,6 +224,38 @@ describe('an errand you walked into is a fact about you', () => {
     ]);
   });
 
+  /**
+   * The other answer to the same errand. Two fields rather than one with a
+   * value on it, so an asker you put off at 09:00 and obliged at 09:05 holds
+   * both in order — and the line says they went, never that they raised the
+   * subject, which `settleOfficeErrand` could not know if it wanted to.
+   */
+  it('remembers the errand actually run, and reads differently from letting it go', async () => {
+    const { hasWorkingMemoryFact, rememberWorkingMemoryBeat, workingMemoryPromptLines } =
+      await freshStore();
+    rememberWorkingMemoryBeat('hr', { errandRun: true, now: at(9, 0) });
+    expect(hasWorkingMemoryFact('hr')).toBe(true);
+    expect(workingMemoryPromptLines('hr')).toEqual([
+      'you sent the user to have a word with somebody; they went and had it'
+    ]);
+
+    rememberWorkingMemoryBeat('hr', { errandDropped: true, now: at(9, 5) });
+    expect(workingMemoryPromptLines('hr')).toEqual([
+      'you sent the user to have a word with somebody; they went and had it',
+      'you sent the user to have a word with somebody; they let it go'
+    ]);
+  });
+
+  it('keeps the errand it ran across a reload, like every other beat field', async () => {
+    const first = await freshStore();
+    first.rememberWorkingMemoryBeat('hr', { errandRun: true });
+    const second = await freshStore();
+    expect(second.hasWorkingMemoryFact('hr')).toBe(true);
+    expect(second.workingMemoryPromptLines('hr')).toEqual([
+      'you sent the user to have a word with somebody; they went and had it'
+    ]);
+  });
+
   /*
    * The declined invite (`docs/automations/office-life.md` queue 13, second
    * instance). Same two properties as the dropped errand: it is a fact on its
@@ -822,6 +854,7 @@ describe("every prompt line is written in the speaker's second person", () => {
    */
   const BOOLEAN_ARMS = [
     ['jared', { errandDropped: true }],
+    ['linda', { errandRun: true }],
     ['hr', { inviteDeclined: true }],
     ['belson', { inviteAccepted: true }],
     ['gilfoyle', { peeked: true }],

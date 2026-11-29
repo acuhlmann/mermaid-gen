@@ -34,7 +34,10 @@ import {
   hasWorkingMemoryFact,
   workingMemoryPromptLines
 } from '../src/state/officeWorkingMemoryStore.js';
-import { dropOfficeErrandWithMemory } from '../src/utils/officeErrandMemory.js';
+import {
+  dropOfficeErrandWithMemory,
+  settleOfficeErrandWithMemory
+} from '../src/utils/officeErrandMemory.js';
 import { _resetDeskCommsUiForTests, openDeskCommsPanel } from '../src/state/deskCommsUiStore.js';
 import {
   _resetOfficeViewModeForTests,
@@ -50,6 +53,16 @@ import { renderFloor, unpinOfficeFloorDeterminism } from './helpers/officeFloorT
 import { OFFICE_CHROME_COPY, officeEmailTemplates } from '../src/utils/officeCast.js';
 
 const copy = OFFICE_CHROME_COPY.floor;
+
+/*
+ * The two answers to one errand, quoted rather than imported: these sentences
+ * ride into a prompt, so a test that reads them from the module under test
+ * would pass on any rewording — including one that put the user's words in the
+ * speaker's mouth, which is the defect `officeLogDigest`'s point-of-view sweep
+ * was written for.
+ */
+const ERRAND_DROPPED_LINE = 'you sent the user to have a word with somebody; they let it go';
+const ERRAND_RUN_LINE = 'you sent the user to have a word with somebody; they went and had it';
 
 beforeEach(() => {
   _resetForTests();
@@ -165,9 +178,7 @@ describe('refusing an errand', () => {
     dropOfficeErrandWithMemory();
 
     expect(hasWorkingMemoryFact('hr')).toBe(true);
-    expect(workingMemoryPromptLines('hr')).toEqual([
-      'you sent the user to have a word with somebody; they let it go'
-    ]);
+    expect(workingMemoryPromptLines('hr')).toEqual([ERRAND_DROPPED_LINE]);
     /*
      * The half that is a fiction rule rather than a wiring one: Chad was never
      * told, so a memory on Chad would be a colleague remembering a conversation
@@ -192,14 +203,23 @@ describe('refusing an errand', () => {
   /*
    * Settling and refusing must not look the same in memory. The run already
    * has a trace — an `errandRun` line in the shared office log, naming who
-   * sent you — so a beat written on both paths would make Linda's next line
-   * unable to tell the two apart.
+   * sent you — so a beat that read the same on both paths would make Linda's
+   * next line unable to tell the two apart.
+   *
+   * **This case used to assert `hasWorkingMemoryFact('hr') === false`**, which
+   * is a strictly larger claim than the comment above it makes: "the two must
+   * be distinguishable" became "one of them writes nothing", and the office
+   * kept every *Not today* while forgetting every errand actually run. The
+   * matcher is rewritten to the claim rather than the case deleted — a deleted
+   * case is indistinguishable from a lost invariant.
    */
-  it('is the opposite of settling it, which writes no beat at all', () => {
+  it('reads differently from settling it, which leaves a mark of its own', () => {
     pushOfficeErrand({ fromId: 'hr', colleagueId: 'intern' });
-    expect(settleOfficeErrand('intern')).toBeTruthy();
-    expect(hasWorkingMemoryFact('hr')).toBe(false);
-    expect(getWorkingMemoryWith('hr')).toBeNull();
+    expect(settleOfficeErrandWithMemory('intern')).toBeTruthy();
+
+    expect(workingMemoryPromptLines('hr')).toEqual([ERRAND_RUN_LINE]);
+    expect(workingMemoryPromptLines('hr')).not.toContain(ERRAND_DROPPED_LINE);
+    expect(ERRAND_RUN_LINE).not.toBe(ERRAND_DROPPED_LINE);
   });
 
   /*
@@ -215,9 +235,83 @@ describe('refusing an errand', () => {
     fireEvent.click(screen.getByRole('button', { name: copy.errand.drop }));
 
     expect(getOfficeSnapshot().errand).toBeNull();
-    expect(workingMemoryPromptLines('hr')).toEqual([
-      'you sent the user to have a word with somebody; they let it go'
-    ]);
+    expect(workingMemoryPromptLines('hr')).toEqual([ERRAND_DROPPED_LINE]);
+  });
+});
+
+/**
+ * Running it, at the unit the handler calls.
+ *
+ * The write is one line, and what decides whether it is the *right* line is
+ * which of the two people it lands on and what it refuses to claim: the office
+ * cannot tell whether you raised the subject, so neither can the sentence.
+ */
+describe('running an errand leaves a mark on whoever asked', () => {
+  it('leaves it on the asker, and on nobody else', () => {
+    pushOfficeErrand({ fromId: 'hr', colleagueId: 'intern' });
+
+    const settled = settleOfficeErrandWithMemory('intern');
+
+    expect(settled?.fromId).toBe('hr');
+    expect(getOfficeSnapshot().errand).toBeNull();
+    expect(hasWorkingMemoryFact('hr')).toBe(true);
+    expect(workingMemoryPromptLines('hr')).toEqual([ERRAND_RUN_LINE]);
+    /*
+     * The fiction half, and the mirror of the refusal's: Chad holds whatever
+     * the two of you actually said (`recordWorkingMemoryIfAsked` writes that
+     * for any exchange), and he was never told somebody sent you. A beat about
+     * the arrangement on his row would invent a party to it.
+     */
+    expect(hasWorkingMemoryFact('intern')).toBe(false);
+    expect(workingMemoryPromptLines('intern')).not.toContain(ERRAND_RUN_LINE);
+  });
+
+  it('is not an answer when nobody sent you to this person', () => {
+    pushOfficeErrand({ fromId: 'hr', colleagueId: 'intern' });
+
+    expect(settleOfficeErrandWithMemory('gilfoyle')).toBeNull();
+    expect(hasWorkingMemoryFact('hr')).toBe(false);
+    expect(hasWorkingMemoryFact('gilfoyle')).toBe(false);
+    // …and the errand is still waiting, because nothing answered it.
+    expect(getOfficeSnapshot().errand?.colleagueId).toBe('intern');
+
+    // An errand that is no longer current is the same case, and the asker is
+    // left holding the answer they actually got.
+    dropOfficeErrandWithMemory();
+    expect(settleOfficeErrandWithMemory('intern')).toBeNull();
+    expect(workingMemoryPromptLines('hr')).toEqual([ERRAND_DROPPED_LINE]);
+  });
+
+  /*
+   * Why two boolean fields rather than one "answered" with a value on it: an
+   * asker you put off in the morning and obliged after lunch holds both, in
+   * the order they happened, and that is a relationship rather than a
+   * contradiction (`PITCH_PROMPT_LINES`' stated reason, two surfaces along).
+   */
+  it('reads as both when you put her off once and went the second time', () => {
+    pushOfficeErrand({ fromId: 'hr', colleagueId: 'intern' });
+    dropOfficeErrandWithMemory();
+    pushOfficeErrand({ fromId: 'hr', colleagueId: 'gilfoyle' });
+    settleOfficeErrandWithMemory('gilfoyle');
+
+    expect(workingMemoryPromptLines('hr')).toEqual([ERRAND_DROPPED_LINE, ERRAND_RUN_LINE]);
+  });
+
+  /*
+   * It records and it does not trigger (ADR-0010 consequence #4). The refusal's
+   * own case makes this claim about the ✕; the yes owes it too, because a room
+   * that says thank you on a timer is the same failure wearing better manners.
+   */
+  it('schedules nothing, and holds the ambient office no longer than before', () => {
+    vi.useFakeTimers();
+    pushOfficeErrand({ fromId: 'hr', colleagueId: 'intern' });
+    settleOfficeErrandWithMemory('intern');
+
+    vi.advanceTimersByTime(10 * 60_000);
+
+    expect(getOfficeSnapshot().errand).toBeNull();
+    expect(hasActiveOfficeSurface()).toBe(false);
+    expect(workingMemoryPromptLines('hr')).toEqual([ERRAND_RUN_LINE]);
   });
 });
 
@@ -506,6 +600,33 @@ describe('end to end, through OfficeLayer', () => {
     const errandEvents = onOfficeEvent.mock.calls.filter(([kind]) => kind === 'errandRun');
     expect(errandEvents).toHaveLength(1);
     expect(errandEvents[0][1]).toMatchObject({ colleagueId: 'intern', fromId: 'hr' });
+  });
+
+  /*
+   * The wiring half, and the half a unit probe cannot promise: a green case in
+   * front of `settleOfficeErrandWithMemory` while the handler still calls the
+   * bare store is exactly the shape this playbook's § 15 warns about — a case
+   * that documents an absence looks finished. Reverting the call site alone
+   * must turn this one red and leave the four above green.
+   */
+  it('settling it in Slop Chat leaves the asker knowing you went', () => {
+    pushOfficeImPing({ colleagueId: 'intern', body: 'sorry for the reply-all!!' });
+    pushOfficeErrand({ fromId: 'hr', colleagueId: 'intern' });
+    render(<OfficeLayer {...BASE_PROPS} />);
+    act(() => openDeskCommsPanel('slopChat'));
+
+    fireEvent.click(screen.getByRole('button', { name: /Chad/ }));
+    const composer = screen.getByPlaceholderText(/./, { selector: 'textarea, input' });
+    fireEvent.change(composer, { target: { value: 'linda sent me' } });
+    fireEvent.submit(composer.closest('form'));
+
+    expect(getOfficeSnapshot().errand).toBeNull();
+    expect(workingMemoryPromptLines('hr')).toEqual([ERRAND_RUN_LINE]);
+    /*
+     * And what you typed is on Chad's row and not on Linda's — the sentence is
+     * the conversation, the beat on the asker is only that it happened.
+     */
+    expect(workingMemoryPromptLines('hr')).not.toContain('the user said: linda sent me');
   });
 
   it('messaging somebody else leaves the errand exactly where it was', () => {

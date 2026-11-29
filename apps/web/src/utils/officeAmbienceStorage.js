@@ -632,9 +632,10 @@ export const OFFICE_WORKING_MEMORY_MEDIUMS = Object.freeze(['email']);
  * @param {Record<string, unknown>} beat
  * @param {number} at
  * @returns {{ at: number, theirs?: string, yours?: string, pitchTaken?: boolean,
- *   pitchDeclined?: boolean, errandDropped?: boolean, inviteDeclined?: boolean,
- *   inviteAccepted?: boolean, interrupted?: string, sceneDeclined?: string,
- *   sceneJoined?: string, peeked?: boolean, medium?: string } | null}
+ *   pitchDeclined?: boolean, errandDropped?: boolean, errandRun?: boolean,
+ *   inviteDeclined?: boolean, inviteAccepted?: boolean, interrupted?: string,
+ *   sceneDeclined?: string, sceneJoined?: string, peeked?: boolean,
+ *   medium?: string } | null}
  */
 export function normalizeWorkingMemoryBeat(beat, at) {
   const next = { at };
@@ -654,6 +655,14 @@ export function normalizeWorkingMemoryBeat(beat, at) {
    */
   if (beat.pitchDeclined === true) next.pitchDeclined = true;
   if (beat.errandDropped === true) next.errandDropped = true;
+  /*
+   * The other answer to the same errand (`ERRAND_RUN_PROMPT_LINE` in
+   * `officeWorkingMemoryStore.js`). Strict `=== true` like every boolean here,
+   * and a second field rather than a value on the first for `pitchTaken` /
+   * `pitchDeclined`'s reason: an asker you put off at 10:00 and obliged at
+   * 15:00 holds both, in order, and that is a relationship.
+   */
+  if (beat.errandRun === true) next.errandRun = true;
   if (beat.inviteDeclined === true) next.inviteDeclined = true;
   /*
    * The other answer to the same card (`INVITE_ACCEPTED_PROMPT_LINE` in
@@ -708,6 +717,7 @@ export function normalizeWorkingMemoryBeat(beat, at) {
     !next.pitchTaken &&
     !next.pitchDeclined &&
     !next.errandDropped &&
+    !next.errandRun &&
     !next.inviteDeclined &&
     !next.inviteAccepted &&
     !next.interrupted &&
@@ -729,9 +739,9 @@ export function normalizeWorkingMemoryBeat(beat, at) {
 /**
  * @param {unknown} beat
  * @returns {{ at: number, theirs?: string, yours?: string, pitchTaken?: boolean,
- *   pitchDeclined?: boolean, errandDropped?: boolean, inviteDeclined?: boolean,
- *   inviteAccepted?: boolean, interrupted?: string, sceneDeclined?: string,
- *   sceneJoined?: string, peeked?: boolean } | null}
+ *   pitchDeclined?: boolean, errandDropped?: boolean, errandRun?: boolean,
+ *   inviteDeclined?: boolean, inviteAccepted?: boolean, interrupted?: string,
+ *   sceneDeclined?: string, sceneJoined?: string, peeked?: boolean } | null}
  */
 function sanitizeWorkingMemoryBeat(beat) {
   if (!beat || typeof beat !== 'object') return null;

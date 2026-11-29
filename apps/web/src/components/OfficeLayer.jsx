@@ -53,7 +53,6 @@ import {
   pushOfficeErrand,
   pushOfficeImPing,
   pushOfficeImReply,
-  settleOfficeErrand,
   subscribe,
   voteOfficeBattle
 } from '../state/officeMomentStore.js';
@@ -124,6 +123,7 @@ import {
   acceptOfficeMeetingInviteWithMemory,
   declineOfficeMeetingInviteWithMemory
 } from '../utils/officeInviteMemory.js';
+import { settleOfficeErrandWithMemory } from '../utils/officeErrandMemory.js';
 import { dismissOfficeWalkByWithMemory } from '../utils/officeWalkByMemory.js';
 import { rememberPairHuddle } from '../utils/officeHuddleMemory.js';
 import { officeSpeakerSting } from '../utils/officeSpeakerStings.js';
@@ -742,14 +742,14 @@ export default function OfficeLayer({
    * the errand done.
    *
    * Both send paths call this rather than the store directly, because the check
-   * and the XP beat are one decision — `settleOfficeErrand` deliberately does
-   * not pay out on its own, so that the office log and the ceremony keep their
-   * single funnel (`onOfficeEvent`). What you actually said is nobody's
-   * business, including Linda's.
+   * and the XP beat are one decision — `settleOfficeErrandWithMemory` does not
+   * pay out on its own, so the office log and the ceremony keep their single
+   * funnel (`onOfficeEvent`). What you actually said is nobody's business,
+   * including Linda's: her beat says you went, never what the word was.
    */
   const settleErrandWith = useCallback(
     (colleagueId) => {
-      const settled = settleOfficeErrand(colleagueId);
+      const settled = settleOfficeErrandWithMemory(colleagueId);
       if (!settled) return;
       onOfficeEvent?.('errandRun', { colleagueId, fromId: settled.fromId });
     },
