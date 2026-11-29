@@ -146,6 +146,40 @@ const SPOKEN_PROMPT_LINES = Object.freeze({
 const ERRAND_DROPPED_PROMPT_LINE = 'you sent the user to have a word with somebody; they let it go';
 
 /**
+ * What **running** their errand reads like to the model — the other answer to
+ * the question `ERRAND_DROPPED_PROMPT_LINE` above already records.
+ *
+ * The errand was the first refusal on this floor to leave a fact behind, and it
+ * stayed the last offer whose *yes* left none: `officeSceneJoinMemory.js` closed
+ * that asymmetry on the coffee break and the cubicle battle,
+ * `acceptOfficeMeetingInviteWithMemory` closed it on the calendar invite, and
+ * `PITCH_PROMPT_LINES.taken` had always had it on the bubble. So Linda could
+ * send you to have a word with Chad, watch you go and have it, and be a
+ * stranger to `hasWorkingMemoryFact` for the rest of the day — while the
+ * version of you who had pressed *Not today* was somebody she remembered.
+ *
+ * **It says they went, never what they said.** `settleOfficeErrand` deliberately
+ * does not inspect the sentence — "Linda asked you to have a conversation, not
+ * to file a report", and the office has never been able to tell whether you
+ * actually raised the subject, which is also true of Linda. A line claiming the
+ * subject was raised would be `INTERRUPTION_PROMPT_LINES`' failure mode: a
+ * delta the rest of the prompt cannot check.
+ *
+ * **Written on the asker, like its twin.** The person you were sent to holds the
+ * conversation itself — `recordWorkingMemoryIfAsked` writes `yours` / `theirs`
+ * on them as it would for any other exchange — and what they were never told is
+ * that somebody sent you. A beat about the arrangement on *their* row would
+ * invent a party to it.
+ *
+ * **A boolean and not an enum**, unlike `sceneJoined`: an errand can only be run
+ * the one way, and two booleans rather than one field for `PITCH_PROMPT_LINES`'
+ * reason — an asker you put off at 10:00 and obliged at 15:00 holds both, in
+ * order, and that is a relationship rather than a contradiction.
+ */
+const ERRAND_RUN_PROMPT_LINE =
+  'you sent the user to have a word with somebody; they went and had it';
+
+/**
  * What declining their meeting reads like to the model
  * (`docs/automations/office-life.md` queue 13, the second instance).
  *
@@ -336,7 +370,7 @@ const PITCH_PROMPT_LINES = Object.freeze({
   declined: 'you came over with a suggestion; the user did not take it'
 });
 
-/** @typedef {{ at: number, theirs?: string, yours?: string, pitchTaken?: boolean, pitchDeclined?: boolean, errandDropped?: boolean, inviteDeclined?: boolean, inviteAccepted?: boolean, interrupted?: 'gotIt' | 'gaveUp', interruptedProp?: string, sceneDeclined?: 'coffee' | 'battle', sceneJoined?: 'coffee' | 'battle', peeked?: boolean, medium?: 'email' }} WorkingMemoryBeat */
+/** @typedef {{ at: number, theirs?: string, yours?: string, pitchTaken?: boolean, pitchDeclined?: boolean, errandDropped?: boolean, errandRun?: boolean, inviteDeclined?: boolean, inviteAccepted?: boolean, interrupted?: 'gotIt' | 'gaveUp', interruptedProp?: string, sceneDeclined?: 'coffee' | 'battle', sceneJoined?: 'coffee' | 'battle', peeked?: boolean, medium?: 'email' }} WorkingMemoryBeat */
 /** @typedef {{ beats: WorkingMemoryBeat[], boardFingerprint?: string }} WorkingMemoryRow */
 
 /** @type {{ [colleagueId: string]: WorkingMemoryRow }} */
@@ -454,8 +488,8 @@ export function listWorkingMemoryColleagueIds() {
 /**
  * @param {string} colleagueId
  * @param {{ theirs?: string, yours?: string, pitchTaken?: boolean,
- *   pitchDeclined?: boolean, errandDropped?: boolean, inviteDeclined?: boolean,
- *   inviteAccepted?: boolean,
+ *   pitchDeclined?: boolean, errandDropped?: boolean, errandRun?: boolean,
+ *   inviteDeclined?: boolean, inviteAccepted?: boolean,
  *   interrupted?: 'gotIt' | 'gaveUp', interruptedProp?: string,
  *   sceneDeclined?: 'coffee' | 'battle', peeked?: boolean,
  *   medium?: 'email', now?: number }} beat
@@ -475,11 +509,12 @@ export function listWorkingMemoryColleagueIds() {
  *   at their desk and read their screen), and the sixth is the refusal with a
  *   twin — `pitchDeclined` is ✕ on the bubble whose other button writes
  *   `pitchTaken`.
- *   `pitchTaken`, `sceneJoined` and `inviteAccepted` are the other answer to
- *   three of those same questions, and they are listed apart from the six
- *   because an acceptance is a different kind of fact rather than a seventh
- *   refusal: each is the button *beside* the ✕ on one card, and a colleague who
- *   holds both over a day holds a relationship rather than a contradiction.
+ *   `pitchTaken`, `sceneJoined`, `inviteAccepted` and `errandRun` are the other
+ *   answer to four of those same questions, and they are listed apart from the
+ *   six because an acceptance is a different kind of fact rather than a seventh
+ *   refusal: each is the button *beside* the ✕ on one card — or, for
+ *   `errandRun`, the sentence you send instead of pressing it — and a colleague
+ *   who holds both over a day holds a relationship rather than a contradiction.
  *   All are still
  *   only a record — writing one schedules nothing (ADR-0010) — but it is what
  *   makes `hasWorkingMemoryFact` true for somebody you have never spoken to,
@@ -565,6 +600,7 @@ export function workingMemoryPromptLines(colleagueId, { boardNow = '' } = {}) {
      */
     if (beat.interrupted) lines.push(INTERRUPTION_PROMPT_LINES[beat.interrupted]);
     if (beat.errandDropped) lines.push(ERRAND_DROPPED_PROMPT_LINE);
+    if (beat.errandRun) lines.push(ERRAND_RUN_PROMPT_LINE);
     if (beat.inviteDeclined) lines.push(INVITE_DECLINED_PROMPT_LINE);
     if (beat.inviteAccepted) lines.push(INVITE_ACCEPTED_PROMPT_LINE);
     if (beat.sceneDeclined) lines.push(SCENE_DECLINED_PROMPT_LINES[beat.sceneDeclined]);

@@ -97,6 +97,14 @@ it names. Merging the two into a single pass is worth doing and is not urgent �
   invite closed the list on 2026-10-27 at the same shape and a different surface
   (`apps/web/src/utils/officeInviteMemory.js`, the beat on the **organizer**, because a calendar
   decline is the one thing on this list that reaches exactly one person).
+  **Amended 2026-11-29: the errand's own _yes_ was the last one missing, and this file's sentence
+  "every refusal has content except this one" is how it stayed missing.** Running the errand —
+  saying anything to the person you were sent to, in either renderer — wrote nothing on the asker,
+  so Linda remembered the version of you who let it go and was a stranger to the version who went.
+  `settleOfficeErrandWithMemory` (same module) writes `errandRun` on `fromId`, and the sweep to
+  re-measure is now two numbers rather than one: of the **five** answerable offers on this floor,
+  refusals recorded **5 of 5** (unchanged) and acceptances **4 of 5 → 5 of 5**. The long-form
+  counterpart carries why the line says they went and never what they said.
 - **The only refusal whose acceptance was already recorded was the one still writing nothing.** The
   walk-by bubble carries **Do it** and ✕ side by side, in both renderers, and
   `handleAdopt` in `OfficeLayer.jsx` has written `pitchTaken` on whoever's idea you used since
@@ -3685,3 +3693,74 @@ projection emits `interrupted` / `peeked` / `pitchDeclined` / `theirs` / `yours`
 `unfinishedErrandFrom` reads is pinned only in the suite. That is the instrument, not the product;
 it is a ledger row rather than a fix, because an eleven-step visit with a `blocked-by-paths` harness
 ask already open is not the place to grow a projection.
+
+### The last yes on the floor, and a module header that argued itself into keeping it
+
+`officeErrandMemory.js` has written a beat on the asker since 2026-10-25, and its header opened with
+**"every refusal on this floor has content except this one"**. That sentence was true, load-bearing,
+and the reason the module stopped where it did: it framed the module's subject as _refusals_, so the
+other answer to the same question never came up. Running the errand — walking over and saying
+anything to the person Linda sent you to, or typing at them in Slop Chat™, which `settleErrandWith`
+treats identically (ADR-0011 rule 1) — cleared the errand, paid 5 XP, filed a public `errand` line in
+the office log, and wrote **nothing** on the one person who had asked. So Linda remembered the version
+of you who pressed _Not today_ and was a stranger to `hasWorkingMemoryFact` for the version who went.
+
+**The number, and the shape of the sweep that produces it.** The floor has five _answerable offers_ —
+a walk-by pitch (**Do it** / ✕), a coffee break, a cubicle battle, a calendar invite, and a soft
+errand — and each one's two answers go through a memory module a press handler calls. Driving all ten
+presses through the real modules and reading `workingMemoryPromptLines(asker)`: refusals recorded
+**5 of 5** before and after, acceptances **4 of 5 → 5 of 5**, and the one missing was the errand's.
+Read the two numbers separately; the single "all five refusals leave something behind" figure the
+2026-10-25 slice left behind is the one that made this look finished.
+
+**It is the fourth instance of one failure, and the tell has now been different every time**, which
+is why it is worth stating again rather than folding into the invite's entry:
+
+- 2026-11-17 (`sceneJoined`): the matcher was a superset of its own comment — `toEqual([LINE])` also
+  pins "and nothing else".
+- 2026-11-20 (`inviteAccepted`): a module header's bucket — "not a refusal" was read as "writes
+  nothing", with a green case named `accepting it leaves no mark` defending it.
+- 2026-11-28 (`interrupt`): the record was keyed on a sentence, so a short translation deleted a fact.
+- **Here**: the header named the module's _subject_ rather than its rule, and the case defending the
+  gap argued something narrower and correct. `it('is the opposite of settling it, which writes no
+beat at all')` carried the comment _"settling and refusing must not look the same in memory"_ — which
+  is right, and which the two distinct lines satisfy. `hasWorkingMemoryFact('hr') === false` asserts
+  a great deal more. It is rewritten to its own claim (the run writes the run line and never the drop
+  line), not deleted: a deleted case is indistinguishable from a lost invariant.
+
+Four mechanics, three of them already settled one surface along and one of them new:
+
+- **The beat lands on the asker, and the reason is the mirror of the drop's rather than the same
+  sentence.** The person you were sent to holds the conversation itself —
+  `recordWorkingMemoryIfAsked` writes `yours` / `theirs` on them as it would for any exchange — and
+  the one thing they were never told is that somebody sent you. A beat about the _arrangement_ on
+  their row would invent a party to it, which is the fabrication the situation rule was measured on
+  arriving through memory.
+- **The line says they went and never what they said.** `settleOfficeErrand` deliberately does not
+  inspect the sentence ("Linda asked you to have a conversation, not to file a report"), so the
+  office cannot tell whether you raised the subject — and neither can the beat without stating a
+  delta the rest of the prompt cannot check. `you sent the user to have a word with somebody; they
+went and had it` is the whole of it.
+- **Two booleans, not one field with a value**, the `pitchTaken` / `pitchDeclined` model: an asker you
+  put off in the morning and obliged after lunch holds both, in order, and that pair is a relationship
+  rather than a contradiction. `sceneJoined`'s enum exists because a _scene kind_ needs naming; an
+  errand has no kinds, and can only be run the one way.
+- **A new boolean beat field is a four-place edit and one of the four is a test.** `errandRun` had to
+  land in `WorkingMemoryBeat`'s typedef, in `workingMemoryPromptLines`' push, in
+  `normalizeWorkingMemoryBeat` **and** its emptiness predicate (`officeAmbienceStorage.js`), and in
+  `officeWorkingMemoryStore.test.js`'s `BOOLEAN_ARMS` — whose own comment says so, because the three
+  enum-driven families sweep themselves from their enums and a boolean is enumerable nowhere. The
+  two-validator rule is what makes the storage half load-bearing: miss it and the write side drops
+  the field, so `hasWorkingMemoryFact` stays **false** and the beat is never stored at all. Reverting
+  the storage half and reverting the prompt half each turn **8** cases red with different messages —
+  `expected false to be true` for the first (no fact), `expected [] to deeply equal [...]` for the
+  second (a fact with no sentence). Reverting only the call site in `OfficeLayer.jsx` turns **exactly
+  one** red, the end-to-end Slop Chat™ case, which is the half a unit probe cannot see.
+
+**And the instrument cannot see it, which was predictable rather than disappointing.** The fixed
+visit's eleven steps never receive a soft errand: it exists only once you press the inbox CTA on an
+email carrying an `errand` marker, and the visit's email step writes one rather than reading Linda's.
+So three generated traces come back identical to the merged baseline on every counted axis and the
+measurement is the sweep plus the three-direction red/green — 2026-11-20's reading for the third
+answer-shaped slice running. `afterwards.workingMemory` enumerates beat fields and carries none of the
+five answer booleans; adding them would still buy nothing while no step can reach any of the doors.

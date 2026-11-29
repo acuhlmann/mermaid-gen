@@ -1,8 +1,9 @@
 /**
- * Dropping an errand leaves a mark on whoever asked
- * (`docs/automations/office-life.md` queue 13).
+ * Answering an errand leaves a mark on whoever asked — either way
+ * (`docs/automations/office-life.md` queue 13, and question 1's inverse at the
+ * same door).
  *
- * Every refusal on this floor has content except this one. A declined coffee
+ * Every refusal on this floor had content except this one. A declined coffee
  * break keeps its cast and plays out in the kitchen without you (§ 5 slice 28);
  * a declined battle does the same; walking into somebody's errand writes a beat
  * they still have five minutes later (`useFloorInterruptMemory`). _Not today_
@@ -33,7 +34,7 @@
  * records state, and memory has one writer per edge.
  */
 
-import { dismissOfficeErrand } from '../state/officeMomentStore.js';
+import { dismissOfficeErrand, settleOfficeErrand } from '../state/officeMomentStore.js';
 import { rememberWorkingMemoryBeat } from '../state/officeWorkingMemoryStore.js';
 
 /**
@@ -50,6 +51,50 @@ export function dropOfficeErrandWithMemory(id) {
   if (!dropped) return null;
   rememberWorkingMemoryBeat(dropped.fromId, { errandDropped: true });
   return dropped;
+}
+
+/**
+ * You said something to the person you were sent to see, and the asker is left
+ * knowing you went.
+ *
+ * **This file said "every refusal on this floor has content except this one"
+ * and was read as though the refusal were the only answer worth a fact.** The
+ * reading it licensed is the asymmetry `officeSceneJoinMemory.js` and
+ * `acceptOfficeMeetingInviteWithMemory` were each written to close one door
+ * further along: the office kept every *Not today* and forgot every errand
+ * actually run, so Linda remembered the version of you who let it go and was a
+ * stranger to the version who went. A room that keeps every no and forgets
+ * every yes is keeping score of itself rather than remembering you.
+ *
+ * **It records, it does not trigger** (ADR-0010 consequence #4), exactly like
+ * its twin: the beat changes how the *next* exchange with the asker goes, if
+ * you start one, and nothing here thanks you, re-raises anything or schedules a
+ * follow-up.
+ *
+ * **The beat lands on the asker and nowhere else**, and the reason is the
+ * mirror of the drop's rather than the same sentence. The person you were sent
+ * to holds the conversation itself — `recordWorkingMemoryIfAsked` writes
+ * `yours` / `theirs` on them as it would for any other exchange — and the one
+ * thing they were never told is that somebody sent you. A beat about the
+ * arrangement on *their* row would invent a party to it.
+ *
+ * **It returns the settled errand rather than paying for it.** `fromId` is gone
+ * from the store a line later and the caller needs it for `onOfficeEvent`, so
+ * the XP beat and the office log keep their single funnel — the split
+ * `settleOfficeErrand` already draws, and the reason this is a function beside
+ * the store rather than a line inside it.
+ *
+ * @param {string} [colleagueId] who you just said something to
+ * @returns {{id: string, fromId: string, colleagueId: string, createdAt: number} | null}
+ *   the errand that was settled, or `null` when this was not who you were sent
+ *   to see. A `null` writes no beat: saying something to somebody nobody sent
+ *   you to is not an errand run.
+ */
+export function settleOfficeErrandWithMemory(colleagueId) {
+  const settled = settleOfficeErrand(colleagueId);
+  if (!settled) return null;
+  rememberWorkingMemoryBeat(settled.fromId, { errandRun: true });
+  return settled;
 }
 
 export default dropOfficeErrandWithMemory;
