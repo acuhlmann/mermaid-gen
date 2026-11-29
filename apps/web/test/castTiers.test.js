@@ -96,7 +96,9 @@ describe('cast tiers', () => {
 
   it('keeps the senior tier out of the day-to-day ambient casts', () => {
     // Senior stakeholders are meeting people; they never ping your desk.
-    for (const cast of [OFFICE_WALKBY_LLM_CAST, OFFICE_EMAIL_LLM_CAST, OFFICE_IM_LLM_CAST]) {
+    const casts = [OFFICE_WALKBY_LLM_CAST, OFFICE_EMAIL_LLM_CAST, OFFICE_IM_LLM_CAST];
+    for (const cast of casts) {
+      expect(cast.length, 'ambient cast pool must not be empty').toBeGreaterThan(0);
       for (const id of cast) expect(tierOf(id), `${id} in ambient cast`).not.toBe('senior');
     }
   });

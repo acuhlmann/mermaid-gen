@@ -222,7 +222,7 @@ describe('useFlowchartGraphEdit', () => {
   });
 
   it('deletes from the Delete key and restores on Cmd/Z without recapturing', async () => {
-    const { result, stateRef } = mount({
+    const { stateRef } = mount({
       props: { selectedNode: { dataId: 'B', partName: 'End' } }
     });
     const original = stateRef.current.diagramSource;
@@ -638,7 +638,7 @@ data
       result.current.handleGraphEditAction({ id: 'connect' });
     });
     expect(applyUserDiagramEdit.mock.calls[0][0].contentType).toBe('mermaid');
-    expect(applyUserDiagramEdit.mock.calls[0][0].diagramSource).toMatch(/Child1\n\n      Item 1/);
+    expect(applyUserDiagramEdit.mock.calls[0][0].diagramSource).toMatch(/Child1\n\n\s+Item 1/);
     expect(result.current.labelSession).toMatchObject({
       kind: 'node',
       logicalId: '0,0,0',

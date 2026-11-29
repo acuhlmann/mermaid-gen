@@ -42,7 +42,9 @@ test('common fixes cover Mermaid character codes vs HTML entities', () => {
 
 test('common fixes list extended reserved words', () => {
   const pack = getRulePack(null);
-  for (const word of ['interpolate', 'linkStyle', 'loop', 'alt', 'opt']) {
+  const words = ['interpolate', 'linkStyle', 'loop', 'alt', 'opt'];
+  assert.ok(words.length > 0, 'reserved-word probe list must not be empty');
+  for (const word of words) {
     assert.match(pack, new RegExp(`\\b${word}\\b`), `expected reserved word: ${word}`);
   }
 });
