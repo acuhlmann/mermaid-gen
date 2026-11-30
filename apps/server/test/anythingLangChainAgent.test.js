@@ -20,7 +20,9 @@ test('buildAnythingTransformUserContent includes advisor prompt', () => {
 });
 
 test('buildAnythingTransformUserContent prefers targeted edits for gilfoyle and barker', () => {
-  for (const mode of ['gilfoyle', 'barker']) {
+  const editModes = ['gilfoyle', 'barker'];
+  assert.equal(editModes.length, 2);
+  for (const mode of editModes) {
     const body = buildAnythingTransformUserContent({ mode, currentHtml: HTML });
     assert.match(body, /apply_anything_edit/, `${mode} should prefer apply_anything_edit`);
     assert.match(body, /Fall back to apply_anything_patch/);
@@ -28,7 +30,9 @@ test('buildAnythingTransformUserContent prefers targeted edits for gilfoyle and 
 });
 
 test('buildAnythingTransformUserContent keeps full rewrites for erlich and russ', () => {
-  for (const mode of ['erlich', 'russ']) {
+  const rewriteModes = ['erlich', 'russ'];
+  assert.equal(rewriteModes.length, 2);
+  for (const mode of rewriteModes) {
     const body = buildAnythingTransformUserContent({ mode, currentHtml: HTML });
     assert.match(body, /Call apply_anything_patch with the full HTML document\./);
     assert.doesNotMatch(body, /Prefer apply_anything_edit/);
