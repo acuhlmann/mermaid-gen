@@ -63,7 +63,9 @@ describe('DeskOsMenuBar chart renderer', () => {
     setup({ currentMode: 'chart', contentType: 'chart', diagramSource: FLINT_CHART });
     openMenu('deliverable');
     expect(screen.getByText(MENU.rendererSection)).toBeTruthy();
-    for (const id of ['vegalite', 'echarts', 'chartjs', 'plotly']) {
+    const chartRendererIds = ['vegalite', 'echarts', 'chartjs', 'plotly'];
+    expect(chartRendererIds.length).toBeGreaterThan(0);
+    for (const id of chartRendererIds) {
       expect(screen.getByTestId(`menubar-chart-renderer-${id}`)).toBeTruthy();
     }
     expect(screen.getByTestId('menubar-chart-renderer-vegalite').getAttribute('aria-pressed')).toBe(
@@ -88,7 +90,9 @@ describe('DeskOsMenuBar', () => {
   it('renders the three menus as a menubar', () => {
     setup();
     expect(screen.getByRole('menubar', { name: MENU.aria })).toBeTruthy();
-    for (const id of ['deliverable', 'mailroom', 'admin']) {
+    const topMenuIds = ['deliverable', 'mailroom', 'admin'];
+    expect(topMenuIds.length).toBeGreaterThan(0);
+    for (const id of topMenuIds) {
       expect(screen.getByTestId(`desk-os-menu-trigger-${id}`)).toBeTruthy();
     }
     expect(screen.getByTestId('desk-os-menu-trigger-admin').textContent).toMatch(/Settings/);

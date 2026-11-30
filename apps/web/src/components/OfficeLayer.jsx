@@ -85,12 +85,12 @@ import { fireOfficeConfetti } from '../utils/appConfetti.js';
 import { CAST_TIERS } from '../utils/castTiers.js';
 import { officeCueChime, playPropCues } from '../utils/officeCuePlayers.js';
 import { officeMinutesToInsightEntry } from '../utils/appInsightHelpers.js';
+import { rememberMeetingSurvived } from '../utils/officeMeetingMemory.js';
 import { fetchOfficeCloudAudio } from '../utils/officeSpeechClient.js';
 import {
   escalationRosterFor,
   MEETING_FACILITATOR,
   MEETING_MODALITY_PHYSICAL,
-  MEETING_VENUE_CAB,
   nextMeetingVenue,
   normalizeMeetingModality,
   normalizeMeetingRoster,
@@ -1381,9 +1381,9 @@ export default function OfficeLayer({
           completed: true
         })
       );
-      // A CAB hearing pays out its own achievement (§10.10); every other
-      // completed room is just SURVIVED THE SYNC.
-      onOfficeEvent?.(current.venue === MEETING_VENUE_CAB ? 'cabApproved' : 'meetingSurvived');
+      // Which event a completed room pays out, and the log line the funnel has
+      // no case for — both in `officeMeetingMemory.js`, once (§10.10).
+      onOfficeEvent?.(rememberMeetingSurvived(current.venue));
     } else {
       onOfficeEvent?.('meetingLeftEarly');
     }
@@ -1411,7 +1411,7 @@ export default function OfficeLayer({
           completed: true
         })
       );
-      onOfficeEvent?.(current.venue === MEETING_VENUE_CAB ? 'cabApproved' : 'meetingSurvived');
+      onOfficeEvent?.(rememberMeetingSurvived(current.venue));
       closeMeeting();
       const attendees = escalationRosterFor(next, { current: current.attendees });
       void startMeeting({

@@ -47,6 +47,7 @@ describe('cuesForProp', () => {
     // The gap this closed was invisible: whiteboard had been reachable since
     // slice 9 and silent the whole time, because nothing checked the two lists
     // against each other.
+    expect(FLOOR_PROP_USES.length).toBeGreaterThan(0);
     for (const { kind } of FLOOR_PROP_USES) {
       expect(cuesForProp(kind).length, `${kind} has no cue`).toBeGreaterThan(0);
     }
