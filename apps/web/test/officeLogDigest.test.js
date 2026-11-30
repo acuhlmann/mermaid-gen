@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  MEETING_APPROVED_DETAIL,
   OFFICE_LOG_DIGEST_MAX_CHARS,
   OFFICE_LOG_DIGEST_MAX_LINES,
   OFFICE_LOG_KINDS,
@@ -155,6 +156,40 @@ describe('buildOfficeLogDigest', () => {
     expect(digest[0]).toBe('13:00 a cubicle argument was settled, gilfoyle won');
     expect(digest[1]).toBe('14:00 the user sat through a meeting');
     expect(digest[2]).toBe('15:00 the user left a meeting early');
+  });
+
+  /*
+   * The third ending, and the reason it needs its own sentence rather than the
+   * fall-through: §10.10's escalation ladder tops out at a Change Advisory
+   * Board hearing, which pays the largest meeting award in the game, and
+   * "sat through a meeting" is the one thing a board sign-off is not. The
+   * assertion is deliberately against the *approval* and not against the
+   * generic line, so a future rewording of either is caught by the one that
+   * changed.
+   */
+  it('says the board approved it, rather than that you sat through a meeting', () => {
+    const digest = buildOfficeLogDigest([
+      { at: at(16, 0), kind: 'meeting', detail: MEETING_APPROVED_DETAIL }
+    ]);
+    expect(digest[0]).toBe("16:00 the change advisory board approved the user's change");
+    expect(digest[0]).not.toContain('sat through');
+  });
+
+  /*
+   * The ladder sweeps itself. A fourth `meeting` ending is the way this
+   * re-breaks — the fall-through makes an unnamed detail read as "sat through a
+   * meeting" instead of failing — so every ending the office can file is held
+   * against a distinct sentence here, with the companion non-empty assertion a
+   * derived-set sweep owes.
+   */
+  it('gives every meeting ending a sentence of its own', () => {
+    const endings = ['survived', 'left', MEETING_APPROVED_DETAIL];
+    const sentences = endings.map(
+      (detail) => buildOfficeLogDigest([{ at: at(9, 0), kind: 'meeting', detail }])[0]
+    );
+    expect(sentences).toHaveLength(3);
+    for (const sentence of sentences) expect(sentence).toMatch(/^09:00 the \S/);
+    expect(new Set(sentences).size).toBe(endings.length);
   });
 
   /**

@@ -1237,6 +1237,24 @@ trace` section with its own table, and repeated separators, and a parser that tr
   readout for what you walked up to sits in the **card slot**, not a `FloorPanel` over the rack:
   the back row stands against the far wall, and a lifted panel ran off the top of the stage.
 
+- **The office-event funnel is keyed on the event kind, so an ending with its own kind is an ending
+  the log never hears.** `useRunCeremony.js`'s `handleOfficeEvent` maps `meetingSurvived` →
+  `{kind: 'meeting', detail: 'survived'}` and `meetingLeftEarly` → `detail: 'left'`, and a completed
+  room at the **CAB** venue fires neither: `OfficeLayer.jsx` pays it out as `cabApproved`, because
+  §10.10's hearing has its own achievement and the largest meeting award in `OFFICE_XP_AWARDS`. So
+  the top of the escalation ladder left **nothing** in the room's public memory while walking out of
+  the same hearing early was filed like any other room, since `meetingLeftEarly` does not branch on
+  venue — the room kept every CAB you walked out of and forgot every CAB that approved your change.
+  Measured over all six endings a meeting can have (3 venues × completed / left early): remembered
+  **5 of 6 → 6 of 6**, distinct sentences **2 → 3**, every cell's entry count exactly **1** either
+  way and every cell's event name unchanged, so XP and the achievement are untouched. The write
+  lives in `officeMeetingMemory.js` beside the thing that happened, the shape
+  `rememberPairHuddle` already uses for the same reason, and **only** that one ending is written
+  there — recording the other two would say one thing twice. The transferable tell: **when one
+  branch of an event fires a different kind for a reason that is about pay-out, check every
+  consumer keyed on the kind**, because the reason it was given its own kind is never the reason the
+  log should miss it.
+
 ## Full findings
 
 - **Office sound is one posture, not four checkboxes.** Menu bar **Admin** carries 🎧 **Headphones**
@@ -3764,3 +3782,67 @@ So three generated traces come back identical to the merged baseline on every co
 measurement is the sweep plus the three-direction red/green — 2026-11-20's reading for the third
 answer-shaped slice running. `afterwards.workingMemory` enumerates beat fields and carries none of the
 five answer booleans; adding them would still buy nothing while no step can reach any of the doors.
+
+### An ending with its own event kind, and the funnel that is keyed on kinds
+
+**Date:** 2026-11-30 · **Slice:** `cab-approval-leaves-no-mark` · **Queue:** 13's inverse (question 1
+— "afterwards")
+
+`handleOfficeEvent` in `apps/web/src/features/ceremony/useRunCeremony.js` is where office events
+become office-log entries, and its own comment says why it is one place: _"Office-life events map to
+log entries here rather than at each call site, because this callback is already the one place they
+all pass through."_ That is true of the **gamification** events and it is a `switch` on the event
+**kind**, which is the whole finding. It carries two meeting endings — `meetingSurvived` and
+`meetingLeftEarly` — and a completed room at the CAB venue fires **neither**. `OfficeLayer.jsx`
+pays that one out as `cabApproved`, for a reason that is entirely about money: §10.10's Change
+Advisory Board hearing unlocks an achievement and is worth 40 XP against `meetingSurvived`'s 25.
+The funnel has no case for it, so the end of the escalation ladder — the biggest thing that can
+happen to a diagram in this fiction — was invisible to the room, while **walking out of** the same
+hearing early was recorded exactly like any other room, because `meetingLeftEarly` does not branch
+on venue at all.
+
+Five things are load-bearing.
+
+- **The number, and that it is two numbers.** Driving all six endings a meeting can have (3 venues
+  × completed / left early) through the real `officeLogStore.js` and the real digest: remembered
+  **5 of 6 → 6 of 6**, and distinct sentences **2 → 3**. The second number is the one that matters,
+  because 6 of 6 is reachable by filing the approval under the existing `survived` detail and that
+  would have the room telling you it "sat through a meeting" about a board sign-off. The control is
+  in the same table: every cell's entry count is exactly **1** in both arms (no double-record), and
+  every cell's **event name** is unchanged, so XP and the achievement are provably untouched by a
+  slice that only adds memory.
+- **A third `detail`, not a sixteenth kind.** `meeting` already branches on `detail`, so the
+  vocabulary grows by a branch rather than by an entry in `OFFICE_LOG_KINDS` _and_ its privacy set —
+  and the name (`MEETING_APPROVED_DETAIL`) lives in `officeLogDigest.js`, which its own header calls
+  "the only consumer that has to render them". The other direction is a cycle: the writer reaches
+  the store, and the store reaches the digest.
+- **The write goes beside the thing that happened, and `rememberPairHuddle` is the precedent.** A
+  pair huddle closes from a phase that never fires `huddled`, so its room line is written in
+  `officeHuddleMemory.js` rather than inside the funnel that missed it; this is the same shape for
+  the same reason. The log already has six writers outside the funnel
+  (`officeMomentStore.js` × 3, `useFloorPropUse.js`, `useFloorInterruptMemory.js`,
+  `OfficeLayerSlot.jsx`), so it is the house pattern and not a second composer — and the funnel file
+  is outside this rung's `allowedPaths` anyway, which is a constraint and not the argument.
+- **Only the one ending is written there**, which is the rule a later reader has to keep.
+  `meetingSurvived` and `meetingLeftEarly` already reach the funnel, so recording them again is the
+  derive-once failure `useFloorPropUse` states for the coffee machine. If the funnel ever grows a
+  `cabApproved` case, this write is the one to delete rather than to keep beside it.
+- **One fact, drawn twice — and one of the two copies had a dead arm.**
+  `venue === MEETING_VENUE_CAB ? 'cabApproved' : 'meetingSurvived'` was written out at both
+  endings in `OfficeLayer.jsx`, and at `handleEscalate` the CAB arm is **unreachable**:
+  `nextMeetingVenue(cab)` is `null` and the handler returns early on it. The duplicate is what let
+  a third ending exist in one place and not the other, which is the remote sync's headset finding
+  in a different file. Both call sites now call one named function, and `OfficeLayer.jsx` is
+  **1945 lines before and after** — the removed import and comment line pay for the new import.
+
+**Two blind spots, stated rather than papered over.** The fixed visit cannot see this slice by
+construction: none of its eleven steps books a meeting, let alone escalates one to a CAB, so the
+three generated traces are the regression check and the sweep is the measurement — the fourth
+answer-shaped slice running to read that way. And reverting **only** the call site turns nothing
+red, which is 2026-11-28's lesson repeating: the unit suites pin the writer and the sentence, and
+the wiring is the half a unit probe cannot see. What narrows it is structural rather than tested —
+the two event-name literals no longer exist at the call site, so the remaining failure mode is
+passing the wrong `venue`, which both sites already read from the same `current.venue`. The cheapest
+route to pinning it was costed and left: a working group seating the facilitator **and** a senior
+escalates straight to the CAB (`alreadySteering` in `nextMeetingVenue`), so **one** Escalate press
+plus fake timers reaches the ending, rather than two.

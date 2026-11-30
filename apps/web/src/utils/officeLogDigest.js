@@ -80,6 +80,18 @@ export const OFFICE_LOG_KINDS = /** @type {const} */ ([
 ]);
 
 /**
+ * The `detail` a Change Advisory Board sign-off is filed under, on the existing
+ * `meeting` kind.
+ *
+ * Here rather than beside its writer for the reason the kind list above is
+ * here: this module is "the only consumer that has to render them", so it owns
+ * the vocabulary, and `officeMeetingMemory.js` reads the name from the module
+ * that knows how to speak it. The other direction would be a cycle — that
+ * writer reaches the store, and the store reaches this file.
+ */
+export const MEETING_APPROVED_DETAIL = 'approved';
+
+/**
  * The log kinds whose *existence* is private to the two people in them.
  *
  * This module's header has always said a chat is bodiless — "what was said
@@ -215,8 +227,25 @@ function sentenceOf(entry) {
       return detail
         ? `a cubicle argument was settled, ${detail} won`
         : 'a cubicle argument was settled';
+    /*
+     * Three endings, because the escalation ladder has a top. `survived` and
+     * `left` arrive from `useRunCeremony.js`'s event funnel; `approved` is
+     * written by `officeMeetingMemory.js`, because a completed **CAB** hearing
+     * fires `cabApproved` and the funnel has no case for that kind — so this
+     * branch is the only reason §10.10's board sign-off is in the room's memory
+     * at all. Bodiless and public like the other two: the office knows the
+     * board approved it, never what was argued in there.
+     *
+     * The fall-through is `survived` rather than an explicit test on purpose,
+     * which is the trap worth naming for whoever adds a fourth ending — a new
+     * `detail` reads as "sat through a meeting" instead of failing, the same way
+     * the `huddle` line was silently false about a pair until it grew a branch.
+     */
     case 'meeting':
-      return detail === 'left' ? 'the user left a meeting early' : 'the user sat through a meeting';
+      if (detail === 'left') return 'the user left a meeting early';
+      if (detail === MEETING_APPROVED_DETAIL)
+        return "the change advisory board approved the user's change";
+      return 'the user sat through a meeting';
     /*
      * Two sentences, because the room supports two huddles and it only ever had
      * a line for one. A mob is `CAST_TIERS.team` dragged over, and "the team
