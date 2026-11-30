@@ -304,6 +304,9 @@ describe('running an errand leaves a mark on whoever asked', () => {
    */
   it('schedules nothing, and holds the ambient office no longer than before', () => {
     vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-06-15T14:00:00Z'));
+    // Re-stamp `loadedDay` on the fake clock — `beforeEach` reset it on real time.
+    _resetOfficeWorkingMemoryForTests();
     pushOfficeErrand({ fromId: 'hr', colleagueId: 'intern' });
     settleOfficeErrandWithMemory('intern');
 
