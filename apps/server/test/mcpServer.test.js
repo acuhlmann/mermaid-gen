@@ -188,11 +188,16 @@ test('MCP: end-to-end handshake → presence → propose → accept → state ad
   }
   const templates = await client.listResourceTemplates();
   const templateUris = templates.resourceTemplates.map((r) => r.uriTemplate).join('\n');
-  for (const fragment of [
+  const requiredTemplateFragments = [
     'archislop://session/{sessionId}',
     'archislop://session/{sessionId}/presence',
     'archislop://session/{sessionId}/bootstrap'
-  ]) {
+  ];
+  assert.ok(
+    requiredTemplateFragments.length > 0,
+    'template fragment sweep must not be empty — it would pass while examining nothing'
+  );
+  for (const fragment of requiredTemplateFragments) {
     assert.ok(
       templateUris.includes(fragment),
       `expected MCP resource template ${fragment} to be registered`

@@ -110,7 +110,12 @@ test('the brief rejects prose anywhere God would read it', () => {
 
 test('a run record round-trips and constrains paths and branches', () => {
   assert.deepEqual(GodRunRecordSchema.parse(record), record);
-  for (const path of ['/etc/passwd', '../secrets', 'a/../../b', 'has space.js']) {
+  const badPaths = ['/etc/passwd', '../secrets', 'a/../../b', 'has space.js'];
+  assert.ok(
+    badPaths.length > 0,
+    'path probe list must not be empty — the sweep below would pass while examining nothing'
+  );
+  for (const path of badPaths) {
     const bad = { ...record, filesChanged: [path] };
     assert.equal(GodRunRecordSchema.safeParse(bad).success, false, path);
   }

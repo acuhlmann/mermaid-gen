@@ -104,6 +104,10 @@ test('every helper validates against EventSchemas discriminated union', () => {
     runFinished({ ...ids, result: { revisionChanged: false } }),
     runError({ message: 'oops' })
   ];
+  assert.ok(
+    samples.length > 0,
+    'EventSchemas sweep must include at least one sample — an empty list passes while examining nothing'
+  );
   for (const s of samples) {
     EventSchemas.parse(s);
   }

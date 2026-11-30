@@ -436,11 +436,16 @@ test('transform payloads accept erlich and reject retired wire ids', () => {
   };
   assert.equal(DiagramTransformIntentSchema.safeParse(base).success, true);
 
-  for (const retired of ['innovate', 'goMad', 'jared', 'explain', 'richard', 'style']) {
+  const retired = ['innovate', 'goMad', 'jared', 'explain', 'richard', 'style'];
+  assert.ok(
+    retired.length > 0,
+    'retired transform id list must not be empty — the loop below would pass while examining nothing'
+  );
+  for (const id of retired) {
     assert.equal(
-      DiagramTransformIntentSchema.safeParse({ ...base, mode: retired }).success,
+      DiagramTransformIntentSchema.safeParse({ ...base, mode: id }).success,
       false,
-      `retired transform mode ${retired}`
+      `retired transform mode ${id}`
     );
   }
 });
