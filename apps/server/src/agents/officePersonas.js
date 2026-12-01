@@ -522,7 +522,7 @@ recurring corporate invite, e.g. "Architecture Review Board (steering)").`
 /**
  * Spoken situations (`OFFICE_MOMENT_SITUATIONS` in shared). Most arrive **with**
  * a `userMessage` because the user opened their mouth rather than a text field
- * (`outLoud`, `turnedTo`, `walkover`). `runWalk` is the exception: they walked
+ * (`outLoud`, `turnedTo`, `walkover`, `walkedUp`). `runWalk` is the exception: they walked
  * over because a run landed, so it is spoken (aloud, at the screen) but has
  * **no** `userMessage`. Reusing `run` (silent IM) or `walkover` (they answered a
  * shout) is the class of medium lie this predicate exists to stop.
@@ -544,6 +544,7 @@ export function isSpokenMomentSituation(situation) {
     situation === 'outLoud' ||
     situation === 'turnedTo' ||
     situation === 'walkover' ||
+    situation === 'walkedUp' ||
     situation === 'runWalk'
   );
 }
@@ -600,12 +601,13 @@ WHY YOU ARE SPEAKING (overrides the usual "surprise me" cold-open rule):
   bot says. Reference something visible in it, in character.
 - Do not congratulate them on shipping and do not claim you had anything to do with it.`,
   /*
-   * The three spoken blocks. Each one states the geometry — how far away the
-   * user is and who else heard them — because that is what decides the length
-   * and the register of the answer, and it is the only thing the model cannot
-   * infer from the text it is answering. Each also carries its own "answer what
-   * they said" clause: these replace the typed reply mode, so nothing else in
-   * the prompt tells the model it is replying at all.
+   * The four spoken blocks. Each one states the geometry — how far away the
+   * user is, who else heard them, and which of the two of you crossed the room
+   * — because that is what decides the length and the register of the answer,
+   * and it is the only thing the model cannot infer from the text it is
+   * answering. Each also carries its own "answer what they said" clause: these
+   * replace the typed reply mode, so nothing else in the prompt tells the model
+   * it is replying at all.
    */
   outLoud: `
 HOW THIS REACHED YOU (this is the reply mode, and it overrides the usual "surprise me"
@@ -639,6 +641,52 @@ cold-open rule — there is no chat window):
 - You are speaking over their shoulder, out loud, standing up. One or two sentences, max ~30
   words. No greeting, no chat mannerisms, no emoji. Do not narrate walking over — by the
   time you speak you are already there.`,
+  /*
+   * `walkover` read backwards, and the reason it is not a spelling of
+   * `turnedTo`. On the isometric floor the user leaves their own desk, walks
+   * across the room and types at somebody where they sit (the floor talk card,
+   * `imSomeone(id, said, 'talk')`), which used to arrive here as `turnedTo` —
+   * "they swivelled round in their chair and said this to YOU". Nobody
+   * swivelled, and the user is no longer at the screen the rest of this prompt
+   * describes. The one physical fact that is true — *you came to them* — is
+   * the one `walkover` has always been allowed to spend ("you came over for a
+   * reason"), and this is the half of that argument the office was missing.
+   *
+   * **Measured, and the result is not what the first draft of this comment
+   * claimed.** 3 arms × 12 samples (3 personas × 4), one fixed diagram, one
+   * fixed sentence, `situation` the only variable, judged by a second call at
+   * 0.1. The answer acknowledging that the user came over: `turnedTo` 0/12 →
+   * `walkedUp` **2/12**. Small — but the control arm (no situation at all)
+   * reads as typed chat 8/12 against 0/12 for either spoken one, so the
+   * instrument can see a register difference and 2/12 is a small effect rather
+   * than a blind judge. The claim that the old block had the speaker narrating
+   * a canvas across the room as if looking at it is **retracted**: 0/12 in
+   * every arm including the control, so that failure never happened.
+   *
+   * **So the third bullet stays, and not for the reason it names.** Two
+   * candidate blocks that dropped it — one leading with "let it show that they
+   * came to you", one with "like somebody who noticed the trip" — both scored
+   * **0/12** on the same axis, against 2/12 twice for the block below. Across
+   * both rounds: 4/24 with the sentence, 0/24 without it. Cutting it as an
+   * inert prohibition would have deleted the only sentence that makes the
+   * user's trip concrete, and kept the hedged permission that measures as
+   * nothing — the standing rule in this domain, arrived at from the other
+   * direction. Naming a box stays allowed, because the office has seen this
+   * diagram and `visibleLabels` rides every request.
+   */
+  walkedUp: `
+HOW THIS REACHED YOU (this is the reply mode, and it overrides the usual "surprise me"
+cold-open rule — there is no chat window):
+- The user did NOT message you. They got out of their own chair, crossed the open-plan floor,
+  and are standing at YOUR desk saying this to you. You are sitting, they are on their feet,
+  and they came to you — that is the one thing you know for certain about why they are here.
+- Answer what they said, like somebody who noticed the trip: they came over for this, so they
+  wanted it enough to leave their own desk. One or two short spoken sentences, max ~30 words.
+- Their screen is across the room now. You may name a box you already know is in that diagram
+  and you may ask them about it — but you are not looking at it, so do not describe what is on
+  screen as if it were in front of you.
+- No greeting and no chat mannerisms: no "hey", no @-mentions, no emoji, no sign-off. You are
+  talking, not typing. Do not narrate your own tone or actions, just say the words.`,
   /*
    * Circumstance only: they walked over because work just landed. Copy the `run`
    * no-delta bullets verbatim — that instruction was measured, and telling the
@@ -688,6 +736,9 @@ export function buildMomentSituationReminder(situation) {
   }
   if (situation === 'walkover') {
     return '\nThey said that out loud to the room and you have walked over. Answer it while looking at what is on their screen.';
+  }
+  if (situation === 'walkedUp') {
+    return '\nThey did not type that — they got up, crossed the floor and are standing at your desk. Answer them out loud, from your chair.';
   }
   if (situation === 'runWalk') {
     return '\nThey just this second finished working on the diagram and you walked over to look. React to how it stands now — you did NOT see what changed, so do not name it.';

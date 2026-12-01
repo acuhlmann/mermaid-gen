@@ -1,14 +1,14 @@
 export const VIEWPORT_SCALE_MIN = 0.2;
 export const VIEWPORT_SCALE_MAX = 4;
 
-/**
- * @param {SVGElement | null | undefined} svgEl
- * @returns {{ width: number, height: number } | null}
- */
-export function readSvgLayoutSize(svgEl) {
+type LayoutSize = { width: number; height: number };
+
+type ViewportTransform = { scale: number; x: number; y: number };
+
+export function readSvgLayoutSize(svgEl: SVGElement | null | undefined): LayoutSize | null {
   if (!svgEl) return null;
 
-  const viewBox = svgEl.viewBox?.baseVal;
+  const viewBox = (svgEl as SVGSVGElement).viewBox?.baseVal;
   if (viewBox && viewBox.width > 0 && viewBox.height > 0) {
     return { width: viewBox.width, height: viewBox.height };
   }
@@ -32,10 +32,7 @@ export function readSvgLayoutSize(svgEl) {
   return null;
 }
 
-/**
- * @param {HTMLElement | null | undefined} viewportEl
- */
-export function readViewportInnerSize(viewportEl) {
+export function readViewportInnerSize(viewportEl: HTMLElement | null | undefined): LayoutSize {
   if (!viewportEl) {
     return { width: 0, height: 0 };
   }
@@ -53,12 +50,20 @@ export function readViewportInnerSize(viewportEl) {
   };
 }
 
-/**
- * Fit diagram content in the viewport without upscaling past 1× (keeps labels sharp).
- *
- * @param {{ svgWidth: number, svgHeight: number, innerWidth: number, innerHeight: number, inset?: number }}
- */
-export function computeFitViewport({ svgWidth, svgHeight, innerWidth, innerHeight, inset = 32 }) {
+/** Fit diagram content in the viewport without upscaling past 1× (keeps labels sharp). */
+export function computeFitViewport({
+  svgWidth,
+  svgHeight,
+  innerWidth,
+  innerHeight,
+  inset = 32
+}: {
+  svgWidth: number;
+  svgHeight: number;
+  innerWidth: number;
+  innerHeight: number;
+  inset?: number;
+}): ViewportTransform {
   const availW = Math.max(1, innerWidth - inset * 2);
   const availH = Math.max(1, innerHeight - inset * 2);
   const fitScale = Math.min(availW / svgWidth, availH / svgHeight, 1);
@@ -75,16 +80,20 @@ export function computeFitViewport({ svgWidth, svgHeight, innerWidth, innerHeigh
   };
 }
 
-/**
- * Center diagram at 1× zoom inside the viewport padding box.
- */
+/** Center diagram at 1× zoom inside the viewport padding box. */
 export function computeCenteredViewport({
   svgWidth,
   svgHeight,
   innerWidth,
   innerHeight,
   inset = 32
-}) {
+}: {
+  svgWidth: number;
+  svgHeight: number;
+  innerWidth: number;
+  innerHeight: number;
+  inset?: number;
+}): ViewportTransform {
   const availW = Math.max(1, innerWidth - inset * 2);
   const availH = Math.max(1, innerHeight - inset * 2);
   return {
@@ -94,14 +103,13 @@ export function computeCenteredViewport({
   };
 }
 
-/**
- * @param {HTMLElement | null | undefined} viewportEl
- * @param {{ preferFit?: boolean, inset?: number }} [options]
- */
-export function measureViewportForDiagram(viewportEl, options = {}) {
+export function measureViewportForDiagram(
+  viewportEl: HTMLElement | null | undefined,
+  options: { preferFit?: boolean; inset?: number } = {}
+): ViewportTransform {
   const { preferFit = true, inset = 32 } = options;
   const svgEl = viewportEl?.querySelector?.('svg');
-  const svgSize = readSvgLayoutSize(svgEl);
+  const svgSize = readSvgLayoutSize(svgEl instanceof SVGElement ? svgEl : null);
   const inner = readViewportInnerSize(viewportEl);
   if (!svgSize || inner.width <= 0 || inner.height <= 0) {
     return { x: 0, y: 0, scale: 1 };

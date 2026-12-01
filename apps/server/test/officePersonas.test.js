@@ -31,7 +31,8 @@ import {
   MEETING_VENUE_STEERING,
   MEETING_VENUE_WORKING_GROUP,
   meetingVenueRules,
-  isSpokenMomentSituation
+  isSpokenMomentSituation,
+  buildMomentSituationReminder
 } from '../src/agents/officePersonas.js';
 import {
   buildOfficeBoardBlock,
@@ -40,7 +41,21 @@ import {
   buildOfficeRelationshipBlock,
   buildOfficeWorkingMemoryBlock
 } from '../src/agents/_lib/officeLogPrompt.js';
-import { MEETING_VENUES as SHARED_MEETING_VENUES } from '@archislop/shared';
+import {
+  MEETING_VENUES as SHARED_MEETING_VENUES,
+  OFFICE_MOMENT_SITUATIONS
+} from '@archislop/shared';
+
+/*
+ * The spoken half of `OFFICE_MOMENT_SITUATIONS`, derived rather than listed.
+ * `runWalk` is the one spoken situation that arrives with **no** `userMessage`
+ * — the enum's own doc names it as the exception — so it is the only member
+ * excluded, and every future spoken reply situation joins this set by being
+ * added to the enum rather than by somebody remembering this file.
+ */
+const SPOKEN_WITH_A_LINE = OFFICE_MOMENT_SITUATIONS.filter(
+  (situation) => isSpokenMomentSituation(situation) && situation !== 'runWalk'
+);
 
 const ATTENDEES = ['scrumMaster', 'barker', 'greybeard', 'intern'];
 
@@ -345,7 +360,10 @@ test('a spoken situation replaces the typed reply mode instead of standing down 
   // about somebody who said it out loud across an open-plan floor. Left
   // stacked, the model reads both; left standing down, the physical
   // circumstance never reaches it at all and the answer comes back as Slack.
-  for (const situation of ['outLoud', 'turnedTo', 'walkover']) {
+  // Derived, with the companion non-empty assertion a swept set needs: a loop
+  // over an accidentally empty filter passes while examining nothing.
+  assert.ok(SPOKEN_WITH_A_LINE.length >= 4, 'the spoken-with-a-line set went empty');
+  for (const situation of SPOKEN_WITH_A_LINE) {
     const prompt = buildMomentSystemPrompt({
       kind: 'im',
       colleagueId: 'jared',
@@ -391,6 +409,82 @@ test('each spoken situation states its own geometry — who heard it, and from h
   });
   assert.match(walkover, /got up, walked over/);
   assert.match(walkover, /name something visible in it/);
+
+  // The mirror, and the whole reason it exists: the floor talk card is the
+  // user's walk, so `turnedTo`'s chair is the wrong body to answer from.
+  const walkedUp = buildMomentSystemPrompt({
+    kind: 'im',
+    colleagueId: 'jared',
+    isReply: true,
+    situation: 'walkedUp'
+  });
+  assert.match(walkedUp, /crossed the open-plan floor/);
+  assert.match(walkedUp, /standing at YOUR desk/);
+  assert.doesNotMatch(walkedUp, /swivelled/);
+  assert.doesNotMatch(turnedTo, /crossed the open-plan floor/);
+});
+
+test('walkedUp answers from a chair the user walked to, and never narrates their screen', () => {
+  const prompt = buildMomentSystemPrompt({
+    kind: 'im',
+    colleagueId: 'jared',
+    isReply: true,
+    situation: 'walkedUp'
+  });
+  assert.equal(isSpokenMomentSituation('walkedUp'), true);
+  // Spoken, so the typed framing stands down — the half that makes a line said
+  // in a room come back as speech rather than as Slack.
+  assert.doesNotMatch(prompt, /IM REPLY MODE/);
+  assert.match(prompt, /said ALOUD in an open-plan office/);
+  /*
+   * The sentence that places the user's screen, pinned because the audition
+   * says it is load-bearing for an axis it does not name: two candidate blocks
+   * without it scored 0/12 on "the answer acknowledges they came over" against
+   * 2/12 twice for this one. Read it as the concrete half of the geometry, not
+   * as a guard — the narrating-the-screen failure it reads like a defence
+   * against measured 0/12 in every arm, control included.
+   */
+  assert.match(prompt, /Their screen is across the room now/);
+  assert.match(prompt, /not looking at it/);
+  // Permission first, one guard — naming a box stays allowed, because
+  // `visibleLabels` rides every request and the office has seen this diagram.
+  assert.match(prompt, /You may name a box/);
+  // `walkover`'s instruction is the opposite and must not leak in: they are the
+  // ones at their own desk here, so there is nothing to have got up for.
+  assert.doesNotMatch(prompt, /you came over for a reason/i);
+  assert.match(
+    buildMomentSituationReminder('walkedUp'),
+    /got up, crossed the floor and are standing at your desk/
+  );
+});
+
+test('every situation in the shared enum reaches a rule block and a reminder', () => {
+  /*
+   * The four-place contract (`docs/automations/office-life.md` § 4): the enum
+   * → `isSpokenMomentSituation` → `MOMENT_SITUATION_RULES` →
+   * `buildMomentSituationReminder`. Missing the third leaves the value shaping
+   * nothing; missing the fourth drops the last line the model reads. Both
+   * failures are silent — the route accepts the value and the office just goes
+   * back to its cold-open framing — so this is swept over the enum rather than
+   * over a list somebody has to remember to extend.
+   */
+  assert.ok(OFFICE_MOMENT_SITUATIONS.length >= 7, 'the situation enum went empty');
+  for (const situation of OFFICE_MOMENT_SITUATIONS) {
+    const prompt = buildMomentSystemPrompt({ kind: 'im', colleagueId: 'jared', situation });
+    assert.match(
+      prompt,
+      /overrides the usual "surprise me"/,
+      `${situation} has no MOMENT_SITUATION_RULES block`
+    );
+    assert.notEqual(
+      buildMomentSituationReminder(situation),
+      '',
+      `${situation} has no reminder line`
+    );
+  }
+  // And nothing outside the enum is answered, so a typo in a client stays a
+  // 400 at the route rather than a silently ambient moment here.
+  assert.equal(buildMomentSituationReminder('walkedOver'), '');
 });
 
 test('runWalk is spoken, names no delta, and does not pitch', () => {
