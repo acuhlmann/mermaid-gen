@@ -579,12 +579,25 @@ Three things are load-bearing:
 `kind: 'im'` carries "Lowercase chat energy welcome", and reply mode opens "The user just sent you a
 chat message" — both false about somebody who said it out loud two desks away, and together they
 are why the channel came back written like Slack. The wire's `situation` field grew a **spoken**
-half for it (`outLoud` / `turnedTo` / `walkover`, `OFFICE_MOMENT_SITUATIONS` in shared). Unlike the
+half for it (`outLoud` / `turnedTo` / `walkover` / `walkedUp`, `OFFICE_MOMENT_SITUATIONS` in
+shared). Unlike the
 silent ones (`dwell`, `run`), which stand down when the user typed, a spoken situation **replaces**
 the typed reply mode — see `isSpokenMomentSituation` — and swaps the body rule for `imSpoken`.
-Each block states its own geometry (how far away they are, who else heard it), because that is what
+Each block states its own geometry (how far away they are, who else heard it, and which of the two
+of you crossed the room), because that is what
 sets the length and register of the answer and it is the one thing the model cannot infer from the
 words it is answering: a shout across a floor is one short sentence, a swivel-chair answer is two.
+
+**`walkedUp` is the floor's own shape, and it is `walkover` read backwards.** The four shapes above
+are the **desk** composer's; the floor talk card is a fifth act and not one of them — you leave
+your own desk, cross the room and type at somebody where they sit (`imSomeone(id, said, 'talk')`,
+the one caller that passes the channel). It rode `turnedTo` until 2026-12-01, whose block opens
+"they swivelled round in their chair", so the speaker answered from the wrong body and the one fact
+that was true — _you came to them_ — never reached the prompt. `walkover` has had a block of its
+own from the start for exactly that reason, with its own "you came over for a reason"; this is the
+same argument with the walk on the other foot. Measured on the scripted visit: the answer
+acknowledges the trip in **3 of 3** runs against **0 of 3** before, with every other counted axis of
+the trace unchanged.
 
 **Lane 2 has its own mic.** Lane 1 had dictation from the beginning, which left the band reading
 "the expensive input takes dictation, the free one makes you type" — backwards for the one lane

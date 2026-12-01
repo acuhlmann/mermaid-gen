@@ -615,8 +615,10 @@ https://api.deepseek.com/` — 401 is reachable, 000 is blocked); never route ar
   `imSomeone(..., 'talk')` debited `deskLlmCountRef` (`OFFICE_DESK_LLM_CAP` = 4) even though
   `talkOutLoud` debits `talkLlmCountRef` (`OFFICE_TALK_LLM_CAP` = 12) for the same reactive tier;
   a visit that had already burned four ambient desk pings made the composer step canned-only.
-  Provoked `channel: 'talk'` + `userMessage` now shares the talk counter and passes
-  `situation: 'turnedTo'` — pinned in `useDeskActions.test.jsx`.
+  Provoked `channel: 'talk'` + `userMessage` now shares the talk counter — pinned in
+  `useDeskActions.test.jsx`. **The tier is the budget and it is not the geometry**: the same line
+  also passed `situation: 'turnedTo'` until 2026-12-01, which was the wrong body to answer from
+  (see the full finding below). It passes `walkedUp`.
 - **A working-memory beat is validated twice, and a field taught to only one side is a fact that
   dies at the next reload.** `rememberWorkingMemoryBeat`
   (`apps/web/src/state/officeWorkingMemoryStore.js`) and `sanitizeWorkingMemoryBeat`
@@ -1394,13 +1396,17 @@ trace` section with its own table, and repeated separators, and a parser that tr
   `kind: 'im'` carries "Lowercase chat energy welcome" and reply mode opens "The user just sent you
   a chat message" — both false about somebody who said it out loud. `OFFICE_MOMENT_SITUATIONS`
   (shared) therefore splits: the **silent** ones (`dwell`, `run`) stand down for a `userMessage`,
-  the **spoken** ones (`outLoud`, `turnedTo`, `walkover`) arrive _with_ one and **replace** the
+  the **spoken** ones (`outLoud`, `turnedTo`, `walkover`, `walkedUp`) arrive _with_ one and
+  **replace** the
   typed reply mode (`isSpokenMomentSituation` in `officePersonas.js`), swapping the body rule for
   `imSpoken`. `runWalk` is spoken **without** a `userMessage` — they walked over because a run
   landed, they did not answer a shout. Adding a spoken situation is a constant, a rule block, a
   reminder line _and_ the predicate — miss the predicate and the block is dead code that the typed
-  rule silently outranks.
-  Each block must state its **geometry** (how far away, who else heard), because that sets the
+  rule silently outranks. Since 2026-12-01 all four places are **swept over the enum** rather than
+  over a hand-written list, in `officePersonas.test.js` and `officeRoute.test.js`, so a situation
+  added to the constant alone fails.
+  Each block must state its **geometry** (how far away, who else heard, **and which of you crossed
+  the room**), because that sets the
   length and register and it is the only thing the model cannot read off the words.
 - **The office log records; it never triggers.** `officeLogStore.js` is what lets the cast say
   "since this morning's thing" (docs/office-parody.md §11 context contract). Writers hook the
@@ -3846,3 +3852,72 @@ passing the wrong `venue`, which both sites already read from the same `current.
 route to pinning it was costed and left: a working group seating the facilitator **and** a senior
 escalates straight to the CAB (`alreadySteering` in `nextMeetingVenue`), so **one** Escalate press
 plus fake timers reaches the ending, rather than two.
+
+### The walk was on the other foot: a situation that named the wrong body
+
+**Date:** 2026-12-01 · **Slice:** `floor-talk-is-prompted-as-a-swivel` · **Queue:** 7 read as a
+correctness bug (question 3 — "provoked, not recited", at the one place where the prewritten line is
+not the defect: the prompt stating something false about the user)
+
+`OFFICE_MOMENT_SITUATIONS` has a spoken half precisely so that a line said out loud does not reach
+the model as "the user just sent you a chat message", and each spoken block "states its own
+geometry … because that is what decides the length and the register of the answer". The **floor talk
+card** — walk across the room, double-click somebody, type a sentence at them where they sit — sent
+`situation: 'turnedTo'`, whose block opens _"They swivelled round in their chair and said this to
+YOU, by name, from an arm's length away."_ Nobody swivelled. The user had got out of their own chair
+and crossed the floor, and the one physical fact that was true, **you came to them**, never reached
+the prompt at all — while `walkover`, the same event with the walk on the other foot, has had a
+block of its own from the start with its own "you came over for a reason".
+
+Five things worth keeping.
+
+1. **The mapping is exact rather than a guess, and that is what made it a one-line change.**
+   `channel: 'talk'` reaches `imSomeone` from exactly one place — `handleTalkReply` in
+   `OfficeLayer.jsx`, wired only into `createOfficeFloorBridge` — so `provokedTalk && colleagueId`
+   _is_ the floor talk card. `talkOutLoud` keeps `turnedTo` for the desk composer's target chip,
+   where both of you really are sitting down. The split is honest: nothing was redefined, and
+   `deskTalkChannel.test.jsx`'s `turnedTo` case stays green untouched.
+2. **The tier is the budget and it is not the geometry.** The comment that held the old value said
+   the floor card and `talkOutLoud` "are the same reactive tier: you typed at somebody out loud",
+   which is true about which counter is debited (`OFFICE_TALK_LLM_CAP`, 2026-10-23) and says nothing
+   about who crossed the room. A sentence that is right about one axis is the most durable way to
+   keep a second axis wrong.
+3. **The scripted visit measured it and the one-shot audition under-read it by a factor of five.**
+   Three generated traces each side: every counted axis byte-identical (11/11 steps, `generated`,
+   5/5, 22 calls, `speech.count` 20 with the same channel split, `bySource` model 2 / bank 18,
+   `throughStep7` 12, the same six working-memory rows, `logDigest` 10, `pageErrors: []`) — and
+   Gilfoyle's answer to step 7 acknowledges the trip in **3 of 3** runs ("Came all the way over to
+   ask a flowchart if it makes sense", "You walked over here to ask…" ×2) against **0 of 3** before
+   ("Sense is a low bar", "Sense isn't the problem", "Three boxes, no branches"). The bare audition
+   — 3 arms × 12, one fixed diagram, one fixed sentence, `situation` the only variable, judged at
+   0.1 — put the same axis at only **2/12** against `turnedTo`'s 0/12. **A one-shot audition is a
+   floor on an effect the whole prompt makes larger**: the visit carries working memory, the board
+   stamp and the log digest, so the block lands on a prompt that already knows who you are.
+4. **The control arm is what makes a small number readable, and it is the same lesson as the
+   `situation` audition that created this field.** The third arm sent no situation at all: it reads
+   as typed chat **8/12** against **0/12** for either spoken value. So the instrument can see a
+   register difference, and 2/12 is a small effect rather than a blind judge.
+5. **An inert-looking guard was load-bearing for an axis it does not name — do not cut it on the
+   number beside it.** The block's third bullet places the user's screen ("across the room now …
+   you are not looking at it"). The failure it reads like a defence against — a colleague narrating
+   a canvas they cannot see — measured **0/12 in every arm, control included**, so by the standing
+   rule that prohibitions crowd out a hedged permission it looked like the bullet to delete. Two
+   candidate blocks that dropped it, one leading with "let it show that they came to you" and one
+   with "like somebody who noticed the trip", both scored **0/12** on the trip axis against 2/12
+   twice for the block that keeps it: **4/24 with the sentence, 0/24 without**. It is the concrete
+   half of the geometry, and the hedged permission that replaced it measures as nothing — the
+   standing rule arrived at from the other direction. The first draft of the source comment claimed
+   the narration failure was live; that claim is retracted in the comment itself rather than
+   quietly dropped.
+
+**And the four-place contract now has a sensor.** The playbook has warned since this field shipped
+that a situation is a constant, a predicate, a rule block and a reminder, and that missing one is
+silent. Both suites that enumerated situations did it from a hand-written list — `['outLoud',
+'turnedTo', 'walkover']` in `officePersonas.test.js`, all six spelled out in `officeRoute.test.js` —
+which is exactly the list a seventh member gets added without. They sweep `OFFICE_MOMENT_SITUATIONS`
+now, each with the companion non-empty assertion a derived loop needs, plus a case that every member
+reaches a rule block **and** a reminder. The three-direction red/green is the proof the places are
+separable: reverting only the shared enum turns **3** red on the server (including the route's own
+bounded-situation case) and **1** on the web; only `officePersonas.js`, **4** on the server and none
+on the web; only `useDeskActions.js`, **0** on the server and **1** on the web — the half a server
+probe cannot see.

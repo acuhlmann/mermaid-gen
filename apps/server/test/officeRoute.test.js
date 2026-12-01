@@ -1,7 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import express from 'express';
-import { MEETING_MAX_ATTENDEES, TRAINING_MODULE_TOTAL, TRAINING_STEPS } from '@archislop/shared';
+import {
+  MEETING_MAX_ATTENDEES,
+  OFFICE_MOMENT_SITUATIONS,
+  TRAINING_MODULE_TOTAL,
+  TRAINING_STEPS
+} from '@archislop/shared';
 import { createOfficeRouter } from '../src/routes/office.js';
 import { UNCONFIGURED_LLM_ENV } from './helpers/testEnv.js';
 
@@ -163,7 +168,12 @@ test('office moment takes a bounded situation and refuses an invented one', asyn
     });
     assert.equal(withoutSituation.status, 503, 'no situation is a normal request');
 
-    for (const situation of ['dwell', 'run', 'outLoud', 'turnedTo', 'walkover', 'runWalk']) {
+    // Swept over the enum, not over a copy of it: the point of this case is
+    // that a value a client may send reaches the model gate, and a seventh
+    // situation added to the enum has to be covered without anybody editing a
+    // list here. The length assertion is the companion a derived loop needs.
+    assert.ok(OFFICE_MOMENT_SITUATIONS.length >= 7, 'the situation enum went empty');
+    for (const situation of OFFICE_MOMENT_SITUATIONS) {
       const res = await post(port, 'moment', {
         kind: 'im',
         colleagueId: 'intern',

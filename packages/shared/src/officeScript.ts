@@ -53,15 +53,22 @@ export const OFFICE_ACTION_PROMPT_MAX_CHARS = 300;
  * - **Silent** (`dwell`, `run`): nothing was said. These cannot coexist with a
  *   `userMessage` — the dwell block's whole premise is the silence — so a reply
  *   stands them down.
- * - **Spoken with a line** (`outLoud`, `turnedTo`, `walkover`): something *was*
- *   said, out of a mouth rather than a keyboard. These arrive *with* a
- *   `userMessage` and **replace** the typed reply mode instead of standing down
- *   for it. Without them the composer's say-it-out-loud channel reached the
- *   model as "the user just sent you a chat message", so an open-plan remark
- *   came back written like Slack: the office's most physical verb rendered in
- *   its least physical voice. The three are three different physical
- *   circumstances — who heard it (the room, or one person), and whether the
- *   answer comes from a chair or from somebody standing behind you.
+ * - **Spoken with a line** (`outLoud`, `turnedTo`, `walkover`, `walkedUp`):
+ *   something *was* said, out of a mouth rather than a keyboard. These arrive
+ *   *with* a `userMessage` and **replace** the typed reply mode instead of
+ *   standing down for it. Without them the composer's say-it-out-loud channel
+ *   reached the model as "the user just sent you a chat message", so an
+ *   open-plan remark came back written like Slack: the office's most physical
+ *   verb rendered in its least physical voice. The four are four different
+ *   physical circumstances — who heard it (the room, or one person), whether
+ *   the answer comes from a chair or from somebody standing behind you, and
+ *   **which of you crossed the room**. That last axis is why `walkedUp` is not
+ *   a spelling of `turnedTo`: on the isometric floor the user leaves their own
+ *   desk, walks over and types at somebody where they sit, so "they swivelled
+ *   round in their chair" is false about the user's body *and* leaves the
+ *   speaker describing a screen that is now across the room. `walkover` is its
+ *   mirror — their walk, not yours — and has had a block of its own from the
+ *   start for exactly this reason.
  * - **Spoken without a line** (`runWalk`): they walked over because a run just
  *   landed. Same spoken register as a walk-over (aloud, at the screen) but
  *   **no** `userMessage` — they initiated, they did not answer a shout. Reusing
@@ -74,6 +81,7 @@ export const OFFICE_MOMENT_SITUATIONS = [
   'outLoud',
   'turnedTo',
   'walkover',
+  'walkedUp',
   'runWalk'
 ] as const;
 
