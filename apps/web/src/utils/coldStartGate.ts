@@ -7,11 +7,17 @@ const DEFAULT_TIMEOUT_MS = 90_000;
 const DEFAULT_BACKOFF_FACTOR = 1.35;
 const DEFAULT_FETCH_TIMEOUT_MS = 8_000;
 
-/**
- * Resolve `/api/health` for same-origin production and local Vite dev (proxied /api).
- * @param {{ location?: Location; apiBaseMeta?: string | null }} [options]
- */
-export function resolveHealthCheckUrl({ location = globalThis.location, apiBaseMeta = null } = {}) {
+type HealthCheckLocation = Pick<Location, 'origin'>;
+
+type PollPhase = 'checking' | 'waking' | 'timeout';
+
+export function resolveHealthCheckUrl({
+  location = globalThis.location,
+  apiBaseMeta = null
+}: {
+  location?: HealthCheckLocation;
+  apiBaseMeta?: string | null;
+} = {}): string {
   const meta =
     apiBaseMeta ??
     (typeof document !== 'undefined'
@@ -24,39 +30,20 @@ export function resolveHealthCheckUrl({ location = globalThis.location, apiBaseM
   return `${origin}/api/health`;
 }
 
-/**
- * @param {Response} response
- */
-export async function isHealthReadyResponse(response) {
+export async function isHealthReadyResponse(response: Response): Promise<boolean> {
   if (!response.ok) return false;
 
   try {
-    const body = await response.json();
+    const body = (await response.json()) as {
+      status?: string;
+      runtimeReady?: boolean;
+    };
     return body?.status === 'ok' && body?.runtimeReady !== false;
   } catch {
     return false;
   }
 }
 
-/**
- * Poll health until ready or timeout. Invokes `onPhase` when the user-facing message changes.
- *
- * The static `index.html` shell already shows the waking (loading) copy before JS runs.
- * This poll keeps that message visible through scale-to-zero cold starts and only skips
- * the gate quickly when health is already warm.
- *
- * @param {{
- *   fetchImpl?: typeof fetch;
- *   healthUrl?: string;
- *   initialDelayMs?: number;
- *   maxDelayMs?: number;
- *   timeoutMs?: number;
- *   backoffFactor?: number;
- *   fetchTimeoutMs?: number;
- *   onPhase?: (phase: 'checking' | 'waking' | 'timeout') => void;
- *   signal?: AbortSignal;
- * }} [options]
- */
 export async function pollHealthUntilReady({
   fetchImpl = fetch,
   healthUrl = resolveHealthCheckUrl(),
@@ -67,7 +54,17 @@ export async function pollHealthUntilReady({
   fetchTimeoutMs = DEFAULT_FETCH_TIMEOUT_MS,
   onPhase,
   signal
-} = {}) {
+}: {
+  fetchImpl?: typeof fetch;
+  healthUrl?: string;
+  initialDelayMs?: number;
+  maxDelayMs?: number;
+  timeoutMs?: number;
+  backoffFactor?: number;
+  fetchTimeoutMs?: number;
+  onPhase?: (phase: PollPhase) => void;
+  signal?: AbortSignal;
+} = {}): Promise<{ ok: boolean; elapsedMs: number }> {
   const startedAt = Date.now();
   let delayMs = initialDelayMs;
   let announcedWaking = false;
@@ -103,13 +100,12 @@ export async function pollHealthUntilReady({
   return { ok: false, elapsedMs: Date.now() - startedAt };
 }
 
-/**
- * @param {typeof fetch} fetchImpl
- * @param {string} healthUrl
- * @param {number} timeoutMs
- * @param {AbortSignal | undefined} signal
- */
-async function fetchWithTimeout(fetchImpl, healthUrl, timeoutMs, signal) {
+async function fetchWithTimeout(
+  fetchImpl: typeof fetch,
+  healthUrl: string,
+  timeoutMs: number,
+  signal: AbortSignal | undefined
+): Promise<Response> {
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
 
@@ -129,11 +125,7 @@ async function fetchWithTimeout(fetchImpl, healthUrl, timeoutMs, signal) {
   }
 }
 
-/**
- * @param {number} ms
- * @param {AbortSignal | undefined} signal
- */
-function sleep(ms, signal) {
+function sleep(ms: number, signal: AbortSignal | undefined): Promise<void> {
   return new Promise((resolve, reject) => {
     if (signal?.aborted) {
       reject(new DOMException('Cold start poll aborted', 'AbortError'));
