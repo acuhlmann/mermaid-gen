@@ -417,8 +417,10 @@ export function useDeskActions(params) {
     (colleagueId, replyContext, channel) => {
       const userMessage =
         typeof replyContext?.userMessage === 'string' ? replyContext.userMessage.trim() : '';
-      /* The floor talk card and `talkOutLoud` are the same reactive tier: you
-         typed at somebody out loud. Slop Chat™ stays on the desk allowance. */
+      /* The floor talk card and `talkOutLoud` are the same reactive **tier**:
+         you typed at somebody out loud. Slop Chat™ stays on the desk
+         allowance. The tier is the budget, and it is not the geometry — see
+         the situation below. */
       const provokedTalk = channel === 'talk' && Boolean(userMessage);
       return runVerb(
         () =>
@@ -427,7 +429,16 @@ export function useDeskActions(params) {
             replyContext,
             counterRef: provokedTalk ? talkLlmCountRef : deskLlmCountRef,
             cap: provokedTalk ? TALK_LLM_CAP : DESK_LLM_CAP,
-            ...(provokedTalk && colleagueId ? { situation: 'turnedTo' } : {}),
+            /* `walkedUp`, not `turnedTo`, and the difference is which of you
+               crossed the room. `channel: 'talk'` reaches this verb from
+               exactly one place — `handleTalkReply`, the floor talk card — so
+               the user has walked away from their own desk and is standing at
+               this colleague's. `turnedTo`'s block opens "they swivelled round
+               in their chair", which was false about the user's body and left
+               the speaker describing a screen that is now across the room.
+               `talkOutLoud` keeps `turnedTo` for the desk composer's target
+               chip, where both of you are in fact sitting down. */
+            ...(provokedTalk && colleagueId ? { situation: 'walkedUp' } : {}),
             ...(channel ? { channel } : {})
           }),
         /* `'answering'`, not the default, and the two callers are why: Slop

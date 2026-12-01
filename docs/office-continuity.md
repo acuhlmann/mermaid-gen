@@ -97,6 +97,18 @@ Then `npm run build -w packages/shared` so consumers see the export. Blast radiu
 
 Lead the rule with the register (they walked over because work just landed; pick up as if they looked at the screen). One guard: they can see the diagram only as it stands — do not name a change. No escape hatch of the form “say nothing if nothing earns it.”
 
+**The recipe has been used twice, and since 2026-12-01 the contract is checked rather than
+remembered.** `walkedUp` is the second value added this way — the floor talk card's own geometry,
+`walkover` with the walk on the other foot (`docs/agents/domains/office.md`, “The walk was on the
+other foot”). Both `officePersonas.test.js` and `officeRoute.test.js` now sweep
+`OFFICE_MOMENT_SITUATIONS` instead of a hand-written copy of it, and one case asserts that every
+member reaches a rule block **and** a reminder: a third value added to the enum alone fails rather
+than going quiet. Two things that recipe taught about measuring one: a one-shot audition is a
+**floor** on the effect (the scripted visit, which carries working memory and the board stamp, read
+3 of 3 where a bare 12-sample audition read 2 of 12), and a bullet whose own prohibition measures
+inert may still be the sentence making the geometry concrete — check by removing it and re-measuring
+the axis you care about, not the one it names.
+
 ## Files to extend (v1)
 
 | Concern                     | Path                                                                                                                              |

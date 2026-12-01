@@ -23,6 +23,7 @@ import {
   workingMemoryPromptLines
 } from '../src/state/officeWorkingMemoryStore.js';
 import { isSpokenLine } from '../src/utils/officeImThreads.js';
+import { OFFICE_MOMENT_SITUATIONS } from '@archislop/shared';
 
 const BASE_PARAMS = {
   pause: false,
@@ -365,6 +366,52 @@ describe('useDeskActions', () => {
     });
     const ping = JSON.parse(String(fetchMock.mock.calls[1]?.[1]?.body ?? '{}'));
     expect('situation' in ping).toBe(false);
+  });
+
+  it('tells the model the user walked over, not that they swivelled in a chair', async () => {
+    /*
+     * The floor talk card sent `situation: 'turnedTo'`, whose block opens
+     * "they swivelled round in their chair and said this to YOU, from an arm's
+     * length away". On the floor the user has got out of their own chair and
+     * walked across the room, so the sentence is false about the user's body
+     * *and* about where their screen is — and the one true fact, that they
+     * came over, is the fact `walkover` has always been allowed to spend.
+     * `channel: 'talk'` reaches `imSomeone` from exactly one place
+     * (`handleTalkReply`), so the mapping is exact rather than a guess.
+     */
+    const fetchMock = vi.fn(() =>
+      Promise.resolve({
+        ok: true,
+        json: async () => ({
+          moment: { body: 'what do you need', colleagueId: 'gilfoyle', kind: 'im' }
+        })
+      })
+    );
+    vi.stubGlobal('fetch', fetchMock);
+    const { result } = renderHook(() => useDeskActions(BASE_PARAMS));
+
+    await act(async () => {
+      await result.current.imSomeone('gilfoyle', { userMessage: 'got a second?' }, 'talk');
+    });
+    const walkedUp = JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body ?? '{}'));
+    expect(walkedUp.situation).toBe('walkedUp');
+    // Spoken situations arrive *with* the line — they replace the typed reply
+    // mode rather than standing down for it.
+    expect(walkedUp.userMessage).toBe('got a second?');
+    // The wire's trust boundary, and the reason both sides are pinned: the
+    // route validates `situation` against the shared enum and answers 400 to
+    // anything else, which the user experiences as the office going quiet.
+    expect(OFFICE_MOMENT_SITUATIONS).toContain(walkedUp.situation);
+
+    // The desk composer's target chip keeps `turnedTo`: there, both of you
+    // really are sitting down. That split is the whole point, so the budget
+    // tier being shared must not drag the geometry along with it.
+    _resetForTests();
+    await act(async () => {
+      await result.current.talkOutLoud('gilfoyle', { userMessage: 'got a second?' });
+    });
+    const turnedTo = JSON.parse(String(fetchMock.mock.calls[1]?.[1]?.body ?? '{}'));
+    expect(turnedTo.situation).toBe('turnedTo');
   });
 
   it('asks the model when you loiter next to somebody who has never met you', async () => {
