@@ -16,12 +16,25 @@
  *
  * **Reactive already did this, and the asymmetry is the finding.**
  * `pickRunReactionColleague` has preferred `listWorkingMemoryColleagueIds()`
- * since the run-walk slice. It can afford to be *absolute* about it (it takes
- * `prefer[0]`) because you just finished a run and there is one obvious thing
- * to react to. Ambient cannot: a cold open happens every few minutes for a
- * whole visit, and a director that always picks the last person you dealt with
- * turns a sixteen-person office into a one-person show the instant you touch
- * anybody. So this is a *thumb on the scale*, not a gate.
+ * since the run-walk slice. Ambient cannot be *absolute* about it: a cold open
+ * happens every few minutes for a whole visit, and a director that always picks
+ * the last person you dealt with turns a sixteen-person office into a
+ * one-person show the instant you touch anybody. So this is a *thumb on the
+ * scale*, not a gate.
+ *
+ * **Retracted: "reactive can afford to be absolute because you just finished a
+ * run and there is one obvious thing to react to."** True of the *first*
+ * reaction and silent about the other four. That producer fires up to five
+ * times a session and writes a working-memory beat on whoever it picked, so its
+ * absolute `prefer[0]` fed its own input: measured through the real store,
+ * **1 distinct reactor of 3 eligible across five reactions, in every arm**, and
+ * day-scoped storage carried the same head into the next visit. The sentence
+ * was right that reactive has one obvious *subject* and wrong that this makes
+ * the *speaker* a settled question — it is the identical one-person show this
+ * paragraph declined to build, arriving through a feedback loop instead of a
+ * weight. `pickRunReactionColleague` now takes `reactedIds` and rotates within
+ * the session; the two modules reach the same place by different means, because
+ * reactive has a session-shaped list to rotate over and ambient does not.
  *
  * **The thumb is extra lottery tickets, and that shape is the argument.** The
  * alternative was a probability — "x% of the time, prefer somebody familiar" —

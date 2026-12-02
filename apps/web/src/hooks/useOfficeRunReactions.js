@@ -147,6 +147,12 @@ export function useOfficeRunReactions(params) {
   const timerRef = useRef(/** @type {ReturnType<typeof setTimeout> | null} */ (null));
   const inFlightRef = useRef(false);
   const recentRef = useRef(/** @type {string[]} */ ([]));
+  /**
+   * Who has already reacted to a run this session. Cadence state, kept beside
+   * `reactionCount` / `llmCount` rather than in a store: it records nothing
+   * about the user (ADR-0010) and it must not outlive the visit the caps do.
+   */
+  const reactedRef = useRef(/** @type {string[]} */ ([]));
 
   useEffect(() => {
     const signal = params.runSignal;
@@ -176,7 +182,8 @@ export function useOfficeRunReactions(params) {
         wantWalk: Boolean(onFloor && runCtx.idle),
         awayIds: runCtx.awayIds,
         youTile: runCtx.youTile,
-        memoryIds: listWorkingMemoryColleagueIds()
+        memoryIds: listWorkingMemoryColleagueIds(),
+        reactedIds: reactedRef.current
       });
       if (!pick.colleagueId) return false;
 
@@ -198,27 +205,43 @@ export function useOfficeRunReactions(params) {
 
       // Walk-by only via a successful LLM call. Canned path and LLM failure
       // stay IM — no fake walk from the walk-by bank.
+      let delivered = false;
       if (pick.kind === 'walkby' && plan.useLlm) {
-        const viaWalk = await deliverLlmMoment('walkby', ctx, {
-          ...shared,
-          situation: 'runWalk'
-        });
-        if (viaWalk) return true;
+        delivered = Boolean(
+          await deliverLlmMoment('walkby', ctx, {
+            ...shared,
+            situation: 'runWalk'
+          })
+        );
       } else if (plan.useLlm) {
-        const viaLlm = await deliverLlmMoment('im', ctx, {
-          ...shared,
-          situation: 'run'
-        });
-        if (viaLlm) return true;
+        delivered = Boolean(
+          await deliverLlmMoment('im', ctx, {
+            ...shared,
+            situation: 'run'
+          })
+        );
       }
-      return deliverCannedMoment('im', ctx, {
-        memory,
-        random,
-        colleagueId: pick.colleagueId,
-        allowPitch: false,
-        recordWorkingMemory: true,
-        onRemember: rememberMoment
-      });
+      if (!delivered) {
+        delivered = Boolean(
+          await deliverCannedMoment('im', ctx, {
+            memory,
+            random,
+            colleagueId: pick.colleagueId,
+            allowPitch: false,
+            recordWorkingMemory: true,
+            onRemember: rememberMoment
+          })
+        );
+      }
+      /*
+       * Recorded on whichever rung spoke, because every rung writes a working
+       * memory beat on this same person — and that beat is what the picker
+       * prefers next time. Without this the preference compounds and one
+       * colleague takes all five of the session's reactions
+       * (`officeRunReactionPicker.js`).
+       */
+      if (delivered) reactedRef.current.push(pick.colleagueId);
+      return delivered;
     }
 
     async function fire() {

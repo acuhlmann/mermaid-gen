@@ -52,6 +52,8 @@ Each step’s completion criterion is what “done” means before starting the 
 
 One colleague. Prefer someone already in today’s working memory who **can walk**. Else the intersection who can both IM and walk: `intern`, `scrumMaster`, `greybeard`. Never senior. Never already away in a set piece. Path must exist. Otherwise IM-in-tray, no spoken walk.
 
+**Prefer somebody who has not already reacted this session.** The memory preference above is otherwise self-reinforcing: every rung of the delivery writes a working-memory beat on whoever reacted, the memory list is sorted most-recent-first, and the picker then re-picks that same person — measured at **1 distinct reactor of the 3 eligible across a session's five reactions, in every arm**, carried into the next visit because working memory is day-scoped. So `reactedIds` (session state in the hook, never a store) re-orders the preference into four tiers: unheard-and-familiar, unheard, familiar, roster. It is a ladder and not a gate — once everybody eligible has spoken the preference above returns, so the producer never goes quiet, and an empty `reactedIds` is the old ordering exactly.
+
 ### Idle on the floor
 
 Walk-by is a live surface (`hasActiveOfficeSurface`). Stacking it on a conversation the user already started is the overload this slice exists to avoid.
