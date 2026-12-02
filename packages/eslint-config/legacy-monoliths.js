@@ -12,7 +12,6 @@ export const LEGACY_MONOLITHS = [
   'apps/web/src/components/DiagramCanvas.jsx',
   'apps/web/src/components/RadialActionMenu.jsx',
   'apps/web/src/state/diagramStore.js',
-  'apps/server/src/mcp/mcpServer.js',
   'apps/server/src/agents/mermaidLangChainAgent.js',
   'apps/server/src/agents/infographicLangChainAgent.js',
   'apps/server/src/routes/copilot.ts'

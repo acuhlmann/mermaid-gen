@@ -3,7 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderHook, act } from '@testing-library/react';
 import {
   useOfficeRunReactions,
-  RUN_REACTION_DELAY_MS
+  RUN_REACTION_DELAY_MS,
+  RUN_REACTION_COOLDOWN_MS
 } from '../src/hooks/useOfficeRunReactions.js';
 import { _resetForTests, getOfficeSnapshot } from '../src/state/officeMomentStore.js';
 import { _resetOfficeWorkingMemoryForTests } from '../src/state/officeWorkingMemoryStore.js';
@@ -142,6 +143,30 @@ describe('useOfficeRunReactions fire()', () => {
     const body = JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body ?? '{}'));
     expect(body.kind).toBe('im');
     expect(body.situation).toBe('run');
+  });
+
+  it('sends a different colleague to the second run of a session', async () => {
+    /*
+     * The half a picker probe cannot see: the loop only closes because the
+     * delivery records who spoke. Two runs through the real delivery modules,
+     * with the real working-memory write in between — before the rotation both
+     * requests named `intern`.
+     */
+    const fetchMock = stubOfficeFetch();
+    const { rerender } = mountHook();
+
+    await fireRun(rerender, 11);
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(RUN_REACTION_COOLDOWN_MS + 1_000);
+    });
+    await fireRun(rerender, 12);
+
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    const named = fetchMock.mock.calls.map(
+      (call) => JSON.parse(String(call?.[1]?.body ?? '{}')).colleagueId
+    );
+    expect(named[0]).toBe('intern');
+    expect(named[1]).not.toBe(named[0]);
   });
 
   it('strips actionPrompt from this producer even when the model sends one', async () => {
