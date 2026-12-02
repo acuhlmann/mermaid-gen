@@ -31,7 +31,7 @@ they need access to outer-closure state.
 
 ## Progress
 
-### `mcpServer.js` (~1 542 → ~309 LOC)
+### `mcpServer.js` / `mcpServerBuild.js` (~1 542 → ~157 LOC in `mcpServerBuild.js`)
 
 - ✅ Helpers extracted to `apps/server/src/mcp/mcpHelpers.js`
   (`textResult`, `jsonResult`, `safeError`, `humanOnlyMcpToolBlocked`,
@@ -48,9 +48,10 @@ they need access to outer-closure state.
   `registerHumanOnlyAppTools`
   (four human-only stubs), `registerMcpSessionResources` (four session resources),
   `registerJoinSession` (`join_session` MCP App tool), and
-  `registerMcpCollaborationGuidePrompt`. Remaining: `createMcpHandler` transport
-  initialize/close plumbing — continue the `register{ToolName}(server, ctx)` pattern
-  from `tools/README.md`.
+  `registerMcpCollaborationGuidePrompt`.
+- ✅ Streamable HTTP transport (`createMcpHandler`, initialize/close plumbing) →
+  `apps/server/src/mcp/mcpStreamableHttpHandler.js`. Tool composition →
+  `mcpServerBuild.js`; `mcpServer.js` is a barrel re-exporting both for existing imports.
 
 ### Shared repair ladder (agent maintainability)
 

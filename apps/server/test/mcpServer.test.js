@@ -11,7 +11,8 @@ import { createSessionServicesRegistry } from '../src/state/sessionServices.js';
 import { createPairingCodeStore } from '../src/state/pairingCodeStore.js';
 import { createAgentTokenStore } from '../src/state/agentTokenStore.js';
 import { createMcpRateLimiter } from '../src/mcp/mcpRateLimit.js';
-import { createMcpHandler } from '../src/mcp/mcpServer.js';
+import { buildMcpServer } from '../src/mcp/mcpServerBuild.js';
+import { createMcpHandler } from '../src/mcp/mcpStreamableHttpHandler.js';
 import { registerMcpCollaborationInsightTools } from '../src/mcp/tools/registerMcpCollaborationInsightTools.js';
 import { registerMcpSessionNavigationTools } from '../src/mcp/tools/registerMcpSessionNavigationTools.js';
 import { registerMcpSessionResources } from '../src/mcp/tools/registerMcpSessionResources.js';
@@ -38,6 +39,14 @@ test('registerJoinSession exports a registrar', () => {
 
 test('registerMcpCollaborationGuidePrompt exports a registrar', () => {
   assert.equal(typeof registerMcpCollaborationGuidePrompt, 'function');
+});
+
+test('buildMcpServer exports a registrar', () => {
+  assert.equal(typeof buildMcpServer, 'function');
+});
+
+test('mcpStreamableHttpHandler exports createMcpHandler', () => {
+  assert.equal(typeof createMcpHandler, 'function');
 });
 
 function setupServer() {
