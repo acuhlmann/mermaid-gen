@@ -9,6 +9,25 @@
  * Desk IM for this producer uses the same picker, skipping the path check.
  * Walk-by only happens when the caller asks for a walk *and* a path exists —
  * canned fallbacks stay IM (no fake walk from the walk-by bank).
+ *
+ * **The memory preference is absolute, and on its own it closed the channel.**
+ * This producer fires up to `RUN_REACTION_SESSION_CAP` (5) times a session, and
+ * every rung of the delivery ladder is called with `recordWorkingMemory: true`
+ * — so whoever reacts gets a beat written on them, `listWorkingMemoryColleagueIds()`
+ * sorts most-recent-beat-first, and the picker's own preference puts that same
+ * person back at the head of the list for the rest of the day. Measured through
+ * the real store over five reactions: **1 distinct reactor of the 3 eligible, in
+ * every arm** (cold memory, cold memory + walk, and a day already underway).
+ * Because working memory is day-scoped in `localStorage` rather than
+ * session-scoped, a second visit on the same day inherits the same head. So the
+ * preference written to make a reaction feel continuous with your day was the
+ * thing turning three people into one.
+ *
+ * `reactedIds` is the fix and it is a **ladder, not a gate**: already-heard
+ * names are only pushed to the back, so the picker still never goes silent and
+ * an empty `reactedIds` reproduces the old ordering exactly. Rotation lives in
+ * the caller's session state, not in a store — nothing here records anything
+ * (ADR-0010), the same way `memoryIds` is read at fire time and passed in.
  */
 
 import { CAST_TIERS } from './castTiers.js';
@@ -36,8 +55,12 @@ function canWalkTo(id, youTile) {
  *   wantWalk?: boolean,
  *   awayIds?: Iterable<string>,
  *   youTile?: { x: number, y: number } | null,
- *   memoryIds?: string[]
+ *   memoryIds?: string[],
+ *   reactedIds?: string[]
  * }} args
+ *   `reactedIds` is who has already reacted to a run **this session**. It
+ *   re-orders the four tiers below; it never removes anybody, so a session
+ *   longer than the eligible roster keeps reacting rather than going quiet.
  * @returns {{
  *   colleagueId: string | null,
  *   kind: 'walkby' | 'im',
@@ -48,14 +71,25 @@ export function pickRunReactionColleague({
   wantWalk = false,
   awayIds = [],
   youTile = null,
-  memoryIds = []
+  memoryIds = [],
+  reactedIds = []
 } = {}) {
   const away = new Set(awayIds);
+  const reacted = new Set(Array.isArray(reactedIds) ? reactedIds : []);
   const eligible = OFFICE_RUN_WALK_CAST.filter((id) => !away.has(id) && !SENIOR.has(id));
   const memoryEligible = (Array.isArray(memoryIds) ? memoryIds : []).filter(
     (id) => WALK_CAST.has(id) && !away.has(id) && !SENIOR.has(id)
   );
-  const prefer = memoryEligible.length > 0 ? memoryEligible : eligible;
+  const unheard = (list) => list.filter((id) => !reacted.has(id));
+  /*
+   * The ladder, highest first. The last two rungs are the old two-list
+   * preference verbatim, which is why an empty `reactedIds` is a provable
+   * no-op: tier 1 is then `memoryEligible` and tier 2 is `eligible`.
+   */
+  const prefer =
+    [unheard(memoryEligible), unheard(eligible), memoryEligible, eligible].find(
+      (tier) => tier.length > 0
+    ) ?? [];
 
   if (wantWalk) {
     const walker = prefer.find((id) => canWalkTo(id, youTile)) ?? null;

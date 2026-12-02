@@ -844,6 +844,22 @@ test:floor`; the floor test map is [`docs/agents/isometric-floor-tests.md`](../.
   exactly 2× a stranger on the uniform LLM cast (330 vs 165), and 2× still with three familiar
   (264 vs 132) while each familiar head falls 330 → 264. `0` is the old draw, so the rollback is the
   constant.
+- **The reactive picker had the one-person show that entry declined to build — because its
+  preference fed its own input.** `pickRunReactionColleague`
+  (`apps/web/src/utils/officeRunReactionPicker.js`) preferred
+  `listWorkingMemoryColleagueIds()` **absolutely** (`prefer[0]`), and `useOfficeRunReactions.js`
+  calls every rung of the delivery ladder with `recordWorkingMemory: true` — so a reaction writes a
+  beat on whoever gave it, the list sorts most-recent-beat-first, and the same person is back at the
+  head for the rest of the day. Measured through the real store over a session's five reactions:
+  **1 distinct reactor of the 3 eligible, in every arm** (cold / cold+walk / a day already
+  underway), and day-scoped `localStorage` carries the head into the next visit, so it is not even
+  per-session. The fix is `reactedIds` — session state in the hook, never a store (ADR-0010) — and
+  it is a **four-tier ladder, not a gate**: unheard-and-familiar, unheard, familiar, roster. 1 → 3
+  distinct in all three arms, reaction #1 unchanged in every arm, and an empty `reactedIds`
+  reproduces the old ordering exactly. **Retracted in the sibling's header**: "reactive can afford
+  to be absolute because you just finished a run and there is one obvious thing to react to" is
+  right about the _subject_ of the first reaction and says nothing about the _speaker_ of the next
+  four.
 - **When a draw already runs over templates, pass the per-template id list — de-duplicating re-casts
   the bank.** The walk-by bank holds two lines for four colleagues and one for three, so
   `pickUnseenTemplate` already makes a two-line colleague twice as likely (measured 240 vs 120 of
@@ -3921,3 +3937,60 @@ separable: reverting only the shared enum turns **3** red on the server (includi
 bounded-situation case) and **1** on the web; only `officePersonas.js`, **4** on the server and none
 on the web; only `useDeskActions.js`, **0** on the server and **1** on the web — the half a server
 probe cannot see.
+
+### The run-reaction picker was a one-person show, and the loop ran through the memory write
+
+**The defect.** `pickRunReactionColleague` (`apps/web/src/utils/officeRunReactionPicker.js`) is the
+reactive half of "who does the room send" — the ambient half is `officeAmbientSpeaker.js`. It
+prefers anybody in `listWorkingMemoryColleagueIds()` who can walk, and it does so **absolutely**:
+`prefer[0]` for the IM rung, `prefer.find(canWalkTo)` for the walk. Nothing about that is wrong in
+isolation. What makes it a defect is three facts holding at once:
+
+1. the producer fires up to `RUN_REACTION_SESSION_CAP` (**5**) times a session;
+2. every rung of `useOfficeRunReactions.js`'s delivery ladder — LLM walk-by, LLM IM, canned IM — is
+   called with `recordWorkingMemory: true`, so the colleague who reacted gets a beat written on them
+   (`officeMomentDelivery.js`, three separate `recordWorkingMemoryIfAsked` call sites);
+3. `listWorkingMemoryColleagueIds()` sorts **most-recent-beat-first**.
+
+So the output of a reaction is the input to the next pick, at the head of the list. Measured by
+driving the real picker and the real `officeWorkingMemoryStore` through five reactions:
+**1 distinct reactor of the 3 eligible (`intern`, `scrumMaster`, `greybeard`), in every arm** —
+cold memory + IM, cold memory + walk, and a day already underway where `greybeard` was the freshest
+row. Not even per-session: working memory is **day-scoped in `localStorage`**, so a second visit the
+same day starts with the same head and the same person reacts again.
+
+**Four things worth keeping.**
+
+1. **The sibling module had already written the argument against this, and excused this file by
+   name.** `officeAmbientSpeaker.js`'s header says a director that always picks the last person you
+   dealt with "turns a sixteen-person office into a one-person show the instant you touch anybody",
+   and then: "`pickRunReactionColleague` … can afford to be _absolute_ about it (it takes
+   `prefer[0]`) because you just finished a run and there is one obvious thing to react to." That
+   sentence is **true about the subject and silent about the speaker**, and about the first reaction
+   rather than the next four — the same shape as the tier-is-not-the-geometry comment the floor-talk
+   slice retracted. It is retracted in that header rather than quietly dropped.
+2. **A ladder, not a gate, and the empty case is provably a no-op.** The pick is now the first
+   non-empty of `[unheard(memoryEligible), unheard(eligible), memoryEligible, eligible]`. The last
+   two rungs are the old two-list preference verbatim, so an empty `reactedIds` cannot change
+   anything — which is what lets the five existing picker cases stand as the control rather than be
+   rewritten. Exclusion would have been wrong for a different reason: with 5 reactions over 3
+   eligible names, a gate goes **silent** on the fourth.
+3. **Rotation state belongs to the caller, beside the caps, and not in a store.** `reactedRef` sits
+   with `reactionCount` / `llmCount` in the hook: it records nothing about the user (ADR-0010), it
+   dies with the visit exactly as the caps do, and the picker stays a pure function of the lists it
+   is handed — the same contract `memoryIds` already has ("read at fire time by the caller, exactly
+   like the hour and the office log").
+4. **Measured 1 → 3 distinct in all three arms, with the first reactor as the control.** Reaction #1
+   is byte-identical before and after in every arm (`intern`, `intern`, `greybeard`); reactions 4–5
+   fall back to the memory head, which is the preference doing its job once everybody has spoken.
+   The red/green separates the two halves: reverting **only** the picker turns **3** red (2 unit
+   cases plus the end-to-end), reverting **only** the hook turns **exactly 1** red — the end-to-end
+   — because a picker probe cannot see that the delivery is what records the reactor.
+
+**The fixed visit cannot see this slice by construction, and the reason is worth stating:** none of
+the harness's eleven steps completes an **agent run**, so `runSignal` never fires and this producer
+never delivers. The three traces are the regression check. What the trace does carry is the
+_input_ — `afterwards.workingMemory` ends `jared / facilities / greybeard / gilfoyle / dinesh /
+intern`, i.e. `greybeard` ahead of `intern` among the eligible three, which is exactly the probe's
+"day already underway" arm. A step that runs the agent would make this visible; it is not cheap
+(the visit would have to drive a real generation), so it stays a ledger todo rather than a claim.
