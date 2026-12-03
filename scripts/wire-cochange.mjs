@@ -89,17 +89,26 @@ export function detectWireCoChangeRisks(files) {
     }
   }
 
-  if (has('apps/server/src/mcp/mcpServer.js') || has(/^apps\/server\/src\/mcp\/tools\//)) {
+  const mcpRegistration =
+    has('apps/server/src/mcp/mcpServer.js') ||
+    has('apps/server/src/mcp/mcpServerBuild.js') ||
+    has(/^apps\/server\/src\/mcp\/register\w/) ||
+    has(/^apps\/server\/src\/mcp\/tools\//);
+
+  if (mcpRegistration) {
     const hasMcpTest = has('apps/server/test/mcpServer.test.js');
     // README-only edits under tools/ are docs, not tool registration.
     const onlyReadme =
       files
         .filter((f) => f.startsWith('apps/server/src/mcp/tools/'))
-        .every((f) => f.endsWith('README.md')) && !has('apps/server/src/mcp/mcpServer.js');
+        .every((f) => f.endsWith('README.md')) &&
+      !has('apps/server/src/mcp/mcpServer.js') &&
+      !has('apps/server/src/mcp/mcpServerBuild.js') &&
+      !has(/^apps\/server\/src\/mcp\/register\w/);
     if (!hasMcpTest && !onlyReadme) {
       risks.push({
         id: 'mcp-tool-without-test',
-        trigger: 'apps/server/src/mcp/mcpServer.js or mcp/tools/*',
+        trigger: 'apps/server/src/mcp/mcpServer.js, mcpServerBuild.js, register*, or mcp/tools/*',
         missing: ['apps/server/test/mcpServer.test.js'],
         guidance:
           'MCP tool registration changed without mcpServer.test.js in the same diff. Add or extend a regression in apps/server/test/mcpServer.test.js (see docs/recipes/add-mcp-tool.md). Run: npm run test -w apps/server'
