@@ -34,6 +34,24 @@ test('detectWireCoChangeRisks flags MCP tool change without test', () => {
   assert.ok(risks.some((r) => r.id === 'mcp-tool-without-test'));
 });
 
+test('detectWireCoChangeRisks flags mcpServerBuild change without test', () => {
+  const risks = detectWireCoChangeRisks(['apps/server/src/mcp/mcpServerBuild.js']);
+  assert.ok(risks.some((r) => r.id === 'mcp-tool-without-test'));
+});
+
+test('detectWireCoChangeRisks flags mcp/register* change without test', () => {
+  const risks = detectWireCoChangeRisks(['apps/server/src/mcp/registerMcpApps.js']);
+  assert.ok(risks.some((r) => r.id === 'mcp-tool-without-test'));
+});
+
+test('detectWireCoChangeRisks passes mcpServerBuild with mcpServer.test.js', () => {
+  const risks = detectWireCoChangeRisks([
+    'apps/server/src/mcp/mcpServerBuild.js',
+    'apps/server/test/mcpServer.test.js'
+  ]);
+  assert.equal(risks.filter((r) => r.id === 'mcp-tool-without-test').length, 0);
+});
+
 test('detectWireCoChangeRisks ignores MCP tools README-only edits', () => {
   const risks = detectWireCoChangeRisks(['apps/server/src/mcp/tools/README.md']);
   assert.equal(risks.length, 0);
