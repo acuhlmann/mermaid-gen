@@ -82,6 +82,16 @@ Reload the same calendar day keeps it. A new calendar day clears it. “We have 
 
 Stamping everyone on a board-sample edge is omniscience. Desk peek is display, not “they read the labels.”
 
+**A beat is a prompt line, and a prompt line has a length.** `workingMemoryPromptLines` is the only
+builder on a `/moment` request whose line length the room does not choose: storage caps `yours` /
+`theirs` at 200 characters and the projection then puts the attribution (`the user emailed you: ` at
+worst) in front of it, so the line left the client at up to 222 against a 200-character cap the
+route states on the same field. The whole moment 400s, one exchange after the quote that caused it,
+and the client reads a rejected request as "no moment" and answers from the canned bank instead,
+on every later exchange until the offending line is pushed out of the six-line tail. So the projection clamps, ellipsis included
+(`clampPromptLine`), and the attribution is the part that survives the cut. Any future beat sentence
+is subject to the same budget: measure the line, not the field.
+
 ## `runWalk` on the wire
 
 `run` is silent (written IM) and must not claim it saw a delta — that was measured to invent changes. `walkover` is spoken, but it means they answered something the user shouted. Neither is “a run landed, so they got up.”

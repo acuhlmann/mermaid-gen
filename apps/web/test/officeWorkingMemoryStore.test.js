@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { OFFICE_MOMENT_BODY_MAX_CHARS } from '@archislop/shared';
 import { BOARD_RECALL_LINES, boardRecallKind } from '../src/utils/officeBoardRecall.js';
 import { DESK_WORK_LOOKS } from '../src/utils/officeDeskWork.js';
 import {
@@ -927,5 +928,72 @@ describe("every prompt line is written in the speaker's second person", () => {
       expect(wrote.startsWith('the user ')).toBe(true);
       expect(replied.startsWith('you ')).toBe(true);
     }
+  });
+});
+
+/**
+ * The quote lines are the only ones here whose length the room does not choose.
+ *
+ * Every fixed sentence in this projection is asserted against the wire's
+ * 200-character line cap above (`OfficeWorkingMemoryField` in
+ * `apps/server/src/routes/office.js`) — and each of them is a constant, so none
+ * of those assertions can ever fail. The two that can are the quotes: storage
+ * caps the text at 200 and the projection then puts an attribution in front of
+ * it, so the line is longer than anything either side permits, and a client
+ * that drifts past a cap becomes a 400 the user experiences as the office going
+ * quiet.
+ */
+describe('a quoted beat is cut to the line the wire accepts', () => {
+  const WIRE_LINE_MAX_CHARS = 200;
+
+  it('keeps every prefix inside the cap, with the attribution whole', async () => {
+    const { rememberWorkingMemoryBeat, workingMemoryPromptLines } = await freshStore();
+    // What the server itself allows a moment body to be, so this is the longest
+    // `theirs` a colleague can actually come back with rather than a stress value.
+    const long = `start ${'x'.repeat(OFFICE_MOMENT_BODY_MAX_CHARS)}`;
+
+    rememberWorkingMemoryBeat('gilfoyle', { yours: long, theirs: long, now: at(9, 0) });
+    rememberWorkingMemoryBeat('jared', {
+      yours: long,
+      theirs: long,
+      medium: 'email',
+      now: at(9, 1)
+    });
+
+    const spoken = workingMemoryPromptLines('gilfoyle');
+    const written = workingMemoryPromptLines('jared');
+
+    for (const [id, lines] of [
+      ['gilfoyle', spoken],
+      ['jared', written]
+    ]) {
+      expect(lines, id).toHaveLength(2);
+      for (const line of lines) {
+        expect(line.length, `${id}: ${line.slice(0, 24)}`).toBeLessThanOrEqual(WIRE_LINE_MAX_CHARS);
+      }
+    }
+
+    // The attribution is the one part of the line that must survive the cut:
+    // which of you said it is the thing this block exists to tell the model.
+    expect(spoken[0].startsWith('the user said: start ')).toBe(true);
+    expect(spoken[1].startsWith('you said: start ')).toBe(true);
+    expect(written[0].startsWith('the user emailed you: start ')).toBe(true);
+    expect(written[1].startsWith('you wrote back: start ')).toBe(true);
+
+    // Cut, not merely short: an ellipsis is how the digest marks its own
+    // truncation, and it tells the model the sentence stopped rather than that
+    // the person did.
+    for (const line of [...spoken, ...written]) {
+      expect(line.endsWith('…')).toBe(true);
+    }
+  });
+
+  it('leaves a quote that already fits exactly as it was', async () => {
+    const { rememberWorkingMemoryBeat, workingMemoryPromptLines } = await freshStore();
+    rememberWorkingMemoryBeat('dinesh', { yours: 'morning', theirs: 'is it', now: at(9, 0) });
+    expect(workingMemoryPromptLines('dinesh')).toEqual([
+      'the user said: morning',
+      'you said: is it'
+    ]);
   });
 });
