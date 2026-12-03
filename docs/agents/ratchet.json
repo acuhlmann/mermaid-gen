@@ -95,9 +95,9 @@
         "reason": "2026-11-30: 472→473 — measured suite file growth on main since 2026-11-29."
       },
       "cases": {
-        "budget": 5630,
+        "budget": 5633,
         "initial": 3675,
-        "reason": "2026-12-02: 5623→5630 — upstream suite growth on main plus two mcpServer registrar tests from this split."
+        "reason": "2026-12-03: 5630→5633 — upstream suite growth on main since 2026-12-02."
       }
     }
   }
