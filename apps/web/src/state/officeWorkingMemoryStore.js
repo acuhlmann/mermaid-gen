@@ -370,6 +370,53 @@ const PITCH_PROMPT_LINES = Object.freeze({
   declined: 'you came over with a suggestion; the user did not take it'
 });
 
+/**
+ * Longest line this projection may hand `/moment`.
+ *
+ * It mirrors `OfficeWorkingMemoryField` in `apps/server/src/routes/office.js`,
+ * for the reason `officeLogDigest.js` and `officeFloorNotes.js` both state
+ * about their own: the caps must match on both sides, or a client that drifts
+ * past one becomes a 400 the user experiences as *the office went quiet*.
+ *
+ * **This is the one field builder on that request whose line length the room
+ * does not choose.** Every other line here is a constant written in this file,
+ * and the digest, the relationship block and the board notes all clamp. The
+ * quotes are free text: storage caps `yours` / `theirs` at 200 characters
+ * (`normalizeWorkingMemoryBeat`) and this function then puts an attribution in
+ * front of it, so a full-length quote left this module at 210–222 characters —
+ * past a cap the server states and nothing on either side asserted. The
+ * server already permits a moment body of 600 characters
+ * (`OFFICE_MOMENT_BODY_MAX_CHARS`), two canned email replies of eight and two
+ * IM lines of twenty-four are long enough on their own, and the composer takes
+ * 300 typed characters, so this was reachable on the canned arm with no model
+ * involved at all.
+ *
+ * What it cost is worth stating, because the failure hides itself: the beat is
+ * written *after* the exchange, so the 400 lands on the **next** moment with
+ * that colleague, `deliverLlmMoment` returns false, and the caller falls back
+ * to the canned bank (`useDeskActions`) — a prewritten line, from the one
+ * person you have actually been talking to, for the rest of the day, since
+ * beats are day-scoped in `localStorage`. The LLM cap is not spent on a
+ * rejected request either, so it repeats rather than degrading once.
+ */
+const PROMPT_LINE_MAX_CHARS = 200;
+
+/**
+ * Cut an over-long line the way `officeLogDigest.js` cuts its own, ellipsis
+ * included: a quote that stops mid-word tells the model the person trailed
+ * off, and the mark is what says it was the record that ran out of room. The
+ * prefix always survives — the longest is 22 characters — and which of you
+ * said it is the whole job of this block.
+ *
+ * @param {string} line
+ * @returns {string}
+ */
+function clampPromptLine(line) {
+  return line.length > PROMPT_LINE_MAX_CHARS
+    ? `${line.slice(0, PROMPT_LINE_MAX_CHARS - 1)}…`
+    : line;
+}
+
 /** @typedef {{ at: number, theirs?: string, yours?: string, pitchTaken?: boolean, pitchDeclined?: boolean, errandDropped?: boolean, errandRun?: boolean, inviteDeclined?: boolean, inviteAccepted?: boolean, interrupted?: 'gotIt' | 'gaveUp', interruptedProp?: string, sceneDeclined?: 'coffee' | 'battle', sceneJoined?: 'coffee' | 'battle', peeked?: boolean, medium?: 'email' }} WorkingMemoryBeat */
 /** @typedef {{ beats: WorkingMemoryBeat[], boardFingerprint?: string }} WorkingMemoryRow */
 
@@ -612,7 +659,7 @@ export function workingMemoryPromptLines(colleagueId, { boardNow = '' } = {}) {
     if (beat.pitchTaken) lines.push(PITCH_PROMPT_LINES.taken);
     if (beat.pitchDeclined) lines.push(PITCH_PROMPT_LINES.declined);
   }
-  return lines.slice(-6);
+  return lines.slice(-6).map(clampPromptLine);
 }
 
 /** @internal Reset between tests. */

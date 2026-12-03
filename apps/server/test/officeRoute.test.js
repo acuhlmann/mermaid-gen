@@ -156,6 +156,38 @@ test('office moment accepts the speaker’s own desk work and caps it at two lin
   }
 });
 
+/*
+ * The working-memory field, pinned with **one** request and not three.
+ *
+ * Every office route shares one module-level limiter (`apiRateLimit.ts`, 60
+ * hits per 60 s per IP) and this file alone makes 56 requests inside ~54 s, so
+ * the suite runs about three requests under its own ceiling: adding the
+ * acceptance and line-count halves of this case turned
+ * `office meeting accepts the escalation venues` into a 429 further down the
+ * file, which reads exactly like a flake and is not one. So this asserts the
+ * cap that was actually reachable — see the ledger's
+ * `office-route-suite-is-at-its-rate-limit` row for the ask that would buy the
+ * other two.
+ */
+test('office moment refuses a working-memory line longer than the cap it states', async () => {
+  const { port, closeServer } = await bootServer();
+  try {
+    // The client stores a quote at 200 characters and then puts
+    // `the user emailed you: ` in front of it, so this line arrived here at 222
+    // and the whole moment 400ed — which the client reads as "no moment" and
+    // answers from the canned bank instead, one exchange later than the cause.
+    const tooLong = await post(port, 'moment', {
+      kind: 'im',
+      colleagueId: 'intern',
+      diagramSource: 'flowchart TD\n A-->B',
+      officeWorkingMemory: [`the user emailed you: ${'x'.repeat(200)}`]
+    });
+    assert.equal(tooLong.status, 400);
+  } finally {
+    await closeServer();
+  }
+});
+
 test('office moment takes a bounded situation and refuses an invented one', async () => {
   const { port, closeServer } = await bootServer();
   try {

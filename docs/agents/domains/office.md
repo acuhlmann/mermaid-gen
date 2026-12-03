@@ -1272,6 +1272,28 @@ trace` section with its own table, and repeated separators, and a parser that tr
   branch of an event fires a different kind for a reason that is about pay-out, check every
   consumer keyed on the kind**, because the reason it was given its own kind is never the reason the
   log should miss it.
+- **The one `/moment` field whose line length the room does not choose was the one nothing clamped.**
+  `workingMemoryPromptLines` (`apps/web/src/state/officeWorkingMemoryStore.js`) renders a beat as
+  `<attribution> <quote>`. Storage caps the quote at 200 characters (`normalizeWorkingMemoryBeat`)
+  and the four attributions add 10–22 more, so a full-length quote left the client at **210–222**
+  characters against the 200-character line cap the server states — and states as a both-sides rule
+  (`OfficeWorkingMemoryField`, `apps/server/src/routes/office.js`). Every other builder on that
+  request already clamps: the digest with an ellipsis, `officeFloorNotes.js` with a slice,
+  `officeDeskWork.js` by construction. **It is reachable with no model at all** — 2 of 8 canned email
+  replies, 2 of 24 ambient IM lines and 1 of 7 dwell fallbacks are longer than their own prefix's
+  budget, the composers take 300 and 800 typed characters, and the server permits a 600-character
+  moment body — and the cost is paid one exchange **later**: the beat is written after the reply, so
+  the 400 lands on the _next_ `/moment` with that colleague, `deliverLlmMoment` returns false and
+  `useDeskActions` answers from the canned bank. Beats are day-scoped in `localStorage` and the projection
+  sends the last six lines of at most four beats, so the poisoned line keeps rejecting every later
+  moment with that colleague until **three** further exchanges push it out (two lines each against a
+  six-line tail, and a beat cap of four) — each of them answered from the bank, because `onLlmSpent` never fires on a rejected request and the cap is
+  therefore never spent. The person you have actually been talking to is the one who recites. The clamp
+  belongs in the projection (`clampPromptLine`), not in a shorter stored quote: the attribution is
+  the part that must survive, because `you said:` over the user's own sentence is the one error in
+  this block that is not a nuance. **Transferable rule: assert a cap where the value is free text,
+  not where it is a constant** — the suite already asserted `≤ 200` three times, each time on a fixed
+  sentence that cannot grow, and never once on the two lines that can.
 
 ## Full findings
 
@@ -3994,3 +4016,49 @@ _input_ — `afterwards.workingMemory` ends `jared / facilities / greybeard / gi
 intern`, i.e. `greybeard` ahead of `intern` among the eligible three, which is exactly the probe's
 "day already underway" arm. A step that runs the agent would make this visible; it is not cheap
 (the visit would have to drive a real generation), so it stays a ledger todo rather than a claim.
+
+### A line the wire refused, in the one field the room does not write itself
+
+Found 2026-12-03 by sweeping the five client builders of a `/moment` request against the caps the
+route re-states for them. Four were fine. `officeWorkingMemory` was not, and the shape of the miss is
+the finding rather than the overflow.
+
+**What was wrong.** `normalizeWorkingMemoryBeat` caps `yours` / `theirs` at 200 characters, which is
+exactly the server's per-line cap; `workingMemoryPromptLines` then prefixes the attribution. Measured
+with the longest body the server itself allows (`OFFICE_MOMENT_BODY_MAX_CHARS` = 600):
+`the user said: ` → **215**, `you said: ` → **210**, `the user emailed you: ` → **222**,
+`you wrote back: ` → **216**. All four are over 200, so the whole request 400s — not the field, the
+moment.
+
+**Why it was reachable without a backend.** The banks that write a beat carry bodies longer than
+their prefix's budget (200 minus the prefix): email replies **2 of 8** (max 196 against a budget of
+184), ambient IM **2 of 24** (max 255 against 190), dwell fallbacks **1 of 7** (max 200 against 190).
+Talk-reply and walk-by fallbacks clear it by a single character (189 and 185), which is luck, not
+design. `yours` is the user's own sentence: `FloorTalk.jsx` and `OfficeMessenger.jsx` take 300
+characters and the inbox composer 800, against budgets of 185 and 178.
+
+**Why nobody saw it.** Three things hid it, and each is a class:
+
+1. **The failure is one exchange late.** The beat is written _after_ the reply lands, so the request
+   it breaks is the next one with that colleague. Nothing in the UI connects the two.
+2. **The client swallows it.** `deliverLlmMoment` returns `false` on any non-`ok` response and
+   `useDeskActions` falls through to `deliverCannedMoment`, so the symptom is a prewritten line from
+   the one colleague you have been talking to — question 3's defect produced by a wire bug. Beats are
+   day-scoped in `localStorage` and survive a reload, and `onLlmSpent` is only called on success, so
+   the rejected call is re-made on every later exchange rather than degrading once. It clears only
+   when later lines push the offending one out of the six-line tail (beats are capped at four), which
+   is why a colleague you speak to once in the morning and come back to after lunch is the worst
+   case rather than the mildest.
+3. **The suite asserted the cap three times and never where it could fail.** Board-recall, errand and
+   invite lines are all pinned at `≤ 200` — all three are constants. The two lines carrying free text
+   were unpinned, and the route suite had no `officeWorkingMemory` case at all.
+
+**The fix, and the two alternatives rejected.** `clampPromptLine` cuts the rendered line to 200 with
+an ellipsis, the way `officeLogDigest.js`'s `clamp` cuts its own: the prefix (22 characters at worst)
+always survives, which matters because which of you said it is this block's entire job. Shortening
+the **stored** quote to 178 was rejected — storage's cap answers a different question, and it would
+cost every spoken beat 22 characters of memory to pay for the email prefix. A shared constant across
+the workspace boundary was rejected because the route's own comment is explicit that the caps are
+**re-stated rather than trusted**; the completion of that rule is a test on each side, which is what
+landed: the client's longest line is pinned in `officeWorkingMemoryStore.test.js` and the field's two
+caps in `officeRoute.test.js`.
