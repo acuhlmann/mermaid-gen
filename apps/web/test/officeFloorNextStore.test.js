@@ -3,7 +3,8 @@ import {
   _resetOfficeFloorActionForTests,
   getOfficeFloorAction,
   requestFloorSceneJoin,
-  requestFloorShopJoin
+  requestFloorShopJoin,
+  requestFloorWalkUp
 } from '../src/state/officeFloorActionStore.js';
 import {
   _resetOfficeFloorNextForTests,
@@ -55,6 +56,24 @@ describe('officeFloorActionStore', () => {
       actionNonce: 1,
       request: { type: 'floorTalk', colleagueId: 'chad', mark: { x: 4, y: 5 } }
     });
+  });
+
+  /*
+   * The markless twin. A join offer is published with the tile the room chose;
+   * the strip's errand row knows only who you owe a word to, so the floor is
+   * left to resolve where they are standing when the press lands.
+   */
+  it('bumps a walk-up request with no mark at all', () => {
+    requestFloorWalkUp('chad');
+    expect(getOfficeFloorAction()).toEqual({
+      actionNonce: 1,
+      request: { type: 'floorWalkUp', colleagueId: 'chad' }
+    });
+  });
+
+  it('refuses a walk-up to nobody', () => {
+    requestFloorWalkUp('');
+    expect(getOfficeFloorAction()).toEqual({ actionNonce: 0, request: null });
   });
 
   it('bumps a scene-join request by kind', () => {

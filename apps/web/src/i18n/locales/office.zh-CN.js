@@ -1779,8 +1779,10 @@ export const OFFICE_ZH_CN = {
         sceneJoinBattle: '{name} 还在隔间里吵',
         ariaFloorTalk: '{status}。走过去加入。',
         ariaFloorSceneJoin: '{status}。走过去加入他们。',
+        ariaFloorWalkUp: '{status}。走过去找他们。',
         titleFloorTalk: '走过去加入',
-        titleFloorSceneJoin: '走过去加入他们'
+        titleFloorSceneJoin: '走过去加入他们',
+        titleFloorWalkUp: '走过去找他们'
       }
     }
   }

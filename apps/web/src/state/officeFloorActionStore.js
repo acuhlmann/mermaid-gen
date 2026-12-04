@@ -4,7 +4,7 @@
  * `officeMessengerUiStore`).
  */
 
-/** @typedef {{ type: 'floorTalk', colleagueId: string, mark: { x: number, y: number } } | { type: 'floorSceneJoin', kind: 'coffee' | 'battle' }} FloorActionRequest */
+/** @typedef {{ type: 'floorTalk', colleagueId: string, mark: { x: number, y: number } } | { type: 'floorSceneJoin', kind: 'coffee' | 'battle' } | { type: 'floorWalkUp', colleagueId: string }} FloorActionRequest */
 
 /** @type {{ actionNonce: number, request: FloorActionRequest | null }} */
 let state = { actionNonce: 0, request: null };
@@ -33,6 +33,27 @@ export function requestFloorShopJoin(colleagueId, mark) {
   state = {
     actionNonce: state.actionNonce + 1,
     request: { type: 'floorTalk', colleagueId, mark }
+  };
+  emit();
+}
+
+/**
+ * Walk up to one named colleague, with the floor resolving where to stand.
+ *
+ * The twin of `requestFloorShopJoin` and deliberately **markless**: a join
+ * offer is published with the tile the room already chose for it, while the
+ * presence strip's errand row knows only who you owe a word to. Handing the
+ * floor the id lets it answer with the derivation it owns — over to their
+ * tile, or their person card when the room refuses the walk — instead of the
+ * silence a stale mark from the taskbar would produce.
+ *
+ * @param {string} colleagueId
+ */
+export function requestFloorWalkUp(colleagueId) {
+  if (!colleagueId) return;
+  state = {
+    actionNonce: state.actionNonce + 1,
+    request: { type: 'floorWalkUp', colleagueId }
   };
   emit();
 }

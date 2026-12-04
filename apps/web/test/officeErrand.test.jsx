@@ -13,6 +13,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 
+import DeskOsPresenceStrip from '../src/components/DeskOsPresenceStrip.jsx';
 import FloorCardSlot from '../src/components/officeFloor/FloorCardSlot.jsx';
 import OfficeInboxDock from '../src/components/OfficeInboxDock.jsx';
 import OfficeLayer from '../src/components/OfficeLayer.jsx';
@@ -39,6 +40,8 @@ import {
   settleOfficeErrandWithMemory
 } from '../src/utils/officeErrandMemory.js';
 import { _resetDeskCommsUiForTests, openDeskCommsPanel } from '../src/state/deskCommsUiStore.js';
+import { _resetOfficeFloorActionForTests } from '../src/state/officeFloorActionStore.js';
+import { _resetOfficePresenceForTests } from '../src/utils/officePresence.js';
 import {
   _resetOfficeViewModeForTests,
   getOfficeViewMode
@@ -69,6 +72,8 @@ beforeEach(() => {
   _resetOfficeViewModeForTests();
   _resetDeskCommsUiForTests();
   _resetOfficeWorkingMemoryForTests();
+  _resetOfficeFloorActionForTests();
+  _resetOfficePresenceForTests();
   window.localStorage.clear();
 });
 
@@ -83,6 +88,8 @@ afterEach(() => {
   _resetOfficeViewModeForTests();
   _resetDeskCommsUiForTests();
   _resetOfficeWorkingMemoryForTests();
+  _resetOfficeFloorActionForTests();
+  _resetOfficePresenceForTests();
   window.localStorage.clear();
 });
 
@@ -646,5 +653,39 @@ describe('end to end, through OfficeLayer', () => {
 
     expect(getOfficeSnapshot().errand?.colleagueId).toBe('intern');
     expect(onOfficeEvent.mock.calls.some(([kind]) => kind === 'errandRun')).toBe(false);
+  });
+});
+
+/**
+ * The taskbar's own errand row, pressed from the floor.
+ *
+ * The card slot is the errand's *other* affordance and the lowest rung in it,
+ * so any transient offer hides it and the presence strip is the surface left
+ * pointing at the thing you agreed to do. That press used to resolve to
+ * `standUp`, which while you are already standing returns at the store's first
+ * line — the one press of the twelve this strip can show that moved nothing at
+ * all, with the same row at the desk as the control.
+ *
+ * Both halves in one case on purpose: the follow and the floor's handling of
+ * it are two files, and a green unit test on either side still leaves a button
+ * that does nothing.
+ */
+describe('the errand row in the taskbar, pressed while you are standing', () => {
+  it('walks you over instead of asking you to stand up again', async () => {
+    pushOfficeErrand({ fromId: 'hr', colleagueId: 'intern' });
+    // No `onErrandTalk`, so the floor's own errand card withholds itself and
+    // the strip is the only way in — which is the state being fixed.
+    renderFloor({ onTalkGreet: vi.fn() });
+    render(<DeskOsPresenceStrip />);
+
+    const strip = screen.getByTestId('desk-os-presence');
+    expect(strip.dataset.kind).toBe('errand');
+    expect(strip.dataset.follow).toBe('floorWalkUp');
+
+    fireEvent.click(strip);
+
+    expect(getOfficeViewMode()).toBe('floor');
+    const card = await screen.findByTestId('office-floor-talk-card');
+    expect(card.textContent).toContain('Chad');
   });
 });

@@ -1294,6 +1294,28 @@ trace` section with its own table, and repeated separators, and a parser that tr
   this block that is not a nuance. **Transferable rule: assert a cap where the value is free text,
   not where it is a constant** — the suite already asserted `≤ 200` three times, each time on a fixed
   sentence that cannot grow, and never once on the two lines that can.
+- **The presence strip's press was derived from the obligation and never from the renderer, and the
+  errand is the only obligation that exists in both.** `presenceFollowOf`
+  (`apps/web/src/utils/officePresence.js`) answers `standUp` for an errand, which is right at a desk
+  and a **provable no-op on the floor** — `standUp()` is `setMode('floor')` and
+  `officeViewModeStore.js` returns at `if (mode === next) return`. Every other floor-aware follow got
+  there by being a floor-**only** kind (`shopJoin`, `sceneJoin` do not exist at a desk), so the kind
+  alone named the renderer and the one kind in both worlds fell through the gap. Measured over the
+  real strip in jsdom, all twelve (obligation × renderer) pairs it can show: presses that changed
+  nothing at all **1 of 12 → 0 of 12**, the dead one being the errand row on the floor — and the
+  same row pressed from a chair is **the control**, at 0 of 5 either way. It is also the row with no second way in: the errand card is the
+  **last** rung in `FloorCardSlot`, so any transient offer hides it. The follow takes
+  `{ viewMode }` now and answers `floorWalkUp`, carried by `requestFloorWalkUp`
+  (`apps/web/src/state/officeFloorActionStore.js`) — the **markless** twin of
+  `requestFloorShopJoin`, because a join offer is published with the tile the room already chose
+  while the taskbar knows only who you owe a word to. `OfficeFloor.jsx` answers it with
+  `handleActivate`, which is why an unreachable target degrades to their **person card** rather than
+  to the silence a stale mark from the taskbar would produce. **Two transferable tells.** A
+  follow/handler keyed on _what_ without _where_ is correct exactly as long as every value of
+  _what_ lives in one place — the next shared kind breaks it the same way. And when the probe
+  reports more dead presses than you expected, suspect the probe: the `meeting` row read dead in
+  both renderers until the stub for the invite toast (`OfficeLayer`'s, not the strip's) was added
+  and focus was cleared between arms.
 
 ## Full findings
 
@@ -4062,3 +4084,63 @@ the workspace boundary was rejected because the route's own comment is explicit 
 **re-stated rather than trusted**; the completion of that rule is a test on each side, which is what
 landed: the client's longest line is pinned in `officeWorkingMemoryStore.test.js` and the field's two
 caps in `officeRoute.test.js`.
+
+### A press that was right about what and silent about where
+
+Found 2026-12-04 by asking which office module had never been a subject here, and reading
+`officePresence.js` against the two renderers rather than against the moment store.
+
+**What was wrong.** `presenceFollowOf(next)` is where the taskbar's presence strip decides what its
+press does. Five of its six answers are renderer-independent (open Slop Chat, open the inbox, focus
+the invite) or renderer-**specific by construction**: `shopJoin` and `sceneJoin` cannot occur at a
+desk, so naming the kind named the renderer. The errand is the one obligation `officeNextOf` returns
+in **both** worlds, and its answer differs in each: at the desk the whole payoff is standing up —
+the inbox CTA says so out loud — and on the floor you are already standing, so `standUp()` hits
+`if (mode === next) return` and the press does nothing whatsoever. Not "less", nothing: no store
+moved, no focus moved, no request went out.
+
+**Why it was reachable, and why it was the worst row for this to happen to.** The errand card is the
+lowest rung in `FloorCardSlot` and `withholds itself without a handler`, so the strip is routinely
+the only surface on the floor still pointing at the thing you agreed to do. The caption it shows
+("Find Chad for Linda") is a sentence about walking across the room, and the press under it asked
+you to stand up while you were standing.
+
+**The measurement, and its own correction.** A throwaway probe rendered the real
+`DeskOsPresenceStrip` in jsdom, pushed each obligation through the real moment store in each view
+mode, clicked, and diffed a snapshot of every store the press can reach plus `document.activeElement`.
+Of the twelve (obligation × renderer) pairs the strip can actually show — `walkby` is refused on the
+floor, the two join offers at the desk — presses that changed nothing: **1 → 0**, and the desk arm
+held at 5 of 5 throughout, which is what makes the single floor row a defect rather than a reading
+of the probe. The first run of that probe reported **three** dead presses, and two were its own:
+`invite` focuses `.office-meeting-invite .office-meeting-accept`, which `OfficeLayer` renders and
+the probe did not mount, and focus from an earlier arm survived into the next because the stub
+element was appended to `document.body` and never removed. **A sweep that reports a verb dead is
+reporting on the harness until the harness has somewhere for that verb to land.**
+
+**The fix, and the two shapes rejected.** The follow takes `{ viewMode }` and answers `floorWalkUp`
+for an errand on the floor; `requestFloorWalkUp(colleagueId)` joins `requestFloorShopJoin` in
+`officeFloorActionStore.js` and `OfficeFloor.jsx` answers it with `handleActivate`.
+
+- **Publishing the errand's tile through `officeFloorNextStore` was rejected**, although it is the
+  house pattern for the two join offers and would have told the strip whether the walk is available.
+  It buys a reachability flag and pays with a mark that can be stale by the time the press lands,
+  and the room's answer to a mark it will not accept is **silence** — the failure mode the floor's
+  own card avoids by withholding itself. `handleActivate` already owns the honest version of that
+  branch: over to their tile when the room allows it, their person card when it does not. So the new
+  request is deliberately **markless**, and the asymmetry with its twin is the point rather than an
+  oversight: an offer carries the tile the room chose, a walk-up carries only who.
+- **Reusing `floorTalk` was rejected on copy, not on mechanism.** The verb is the same walk, and
+  `requestFloorShopJoin` already emits `{ type: 'floorTalk' }`; what cannot be shared is the press
+  copy, because "Walk over and join in" is a sentence about a conversation already happening. Two
+  keys (`ariaFloorWalkUp` / `titleFloorWalkUp`) in the default bundle and both Chinese ones —
+  `en-AU` is an English fall-through and excluded from the raw-bundle parity sweep on purpose.
+
+**What the tests had to cover, and what they could not.** The pure half (which follow) and the floor
+half (what the floor does with it) are two files, and a green unit test on either side still leaves
+a button that does nothing — so the end-to-end case in `officeErrand.test.jsx` mounts the floor
+**and** the strip, presses the real row and waits for the talk card, with no `onErrandTalk` wired so
+that the floor's own errand card withholds itself and the strip is the only way in. Reverting
+`OfficeFloor.jsx` alone reddens exactly that one case and nothing else. The fixed visit cannot see
+any of this: no step presses the inbox CTA, so the harness has never carried an errand
+(`visit-cannot-see-an-errand-answer`), and the three generated traces here are the regression check
+rather than the measurement.
