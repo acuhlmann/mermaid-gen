@@ -2016,8 +2016,11 @@ export const OFFICE_CHROME_COPY = {
       sceneJoinBattle: '{name} is still in the holy war',
       ariaFloorTalk: '{status}. Walk over and join in.',
       ariaFloorSceneJoin: '{status}. Walk over and join them.',
+      /* Standing on the floor already: the press is the walk, not the stand. */
+      ariaFloorWalkUp: '{status}. Walk over to them.',
       titleFloorTalk: 'Walk over and join in',
-      titleFloorSceneJoin: 'Walk over and join them'
+      titleFloorSceneJoin: 'Walk over and join them',
+      titleFloorWalkUp: 'Walk over to them'
     }
   },
   huddle: {

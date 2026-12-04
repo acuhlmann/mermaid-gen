@@ -1779,8 +1779,10 @@ export const OFFICE_ZH_TW = {
         sceneJoinBattle: '{name} 還在隔間裡吵',
         ariaFloorTalk: '{status}。走過去加入。',
         ariaFloorSceneJoin: '{status}。走過去加入他們。',
+        ariaFloorWalkUp: '{status}。走過去找他們。',
         titleFloorTalk: '走過去加入',
-        titleFloorSceneJoin: '走過去加入他們'
+        titleFloorSceneJoin: '走過去加入他們',
+        titleFloorWalkUp: '走過去找他們'
       }
     }
   }

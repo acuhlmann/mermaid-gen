@@ -668,30 +668,6 @@ function OfficeFloorView({ bridge, viewPhase }) {
     onRunContextChange
   ]);
 
-  const floorAction = useSyncExternalStore(
-    subscribeOfficeFloorAction,
-    getOfficeFloorAction,
-    getOfficeFloorAction
-  );
-  const handledFloorActionRef = useRef(0);
-  useEffect(() => {
-    if (floorAction.actionNonce <= handledFloorActionRef.current) return;
-    handledFloorActionRef.current = floorAction.actionNonce;
-    const { request } = floorAction;
-    if (!request) return;
-    if (request.type === 'floorTalk') {
-      activity.startTalk(request.colleagueId, request.mark);
-      return;
-    }
-    if (request.type === 'floorSceneJoin') {
-      if (request.kind === 'battle') {
-        sceneHandlers?.onJoinBattle?.();
-      } else {
-        sceneHandlers?.onJoinCoffee?.();
-      }
-    }
-  }, [floorAction, activity, sceneHandlers]);
-
   /*
    * Slice 26: the errand you are carrying, resolved to a tile.
    *
@@ -766,6 +742,42 @@ function OfficeFloorView({ bridge, viewPhase }) {
     },
     [startTalk, floorState, physicalMeeting]
   );
+
+  /*
+   * Desk chrome firing verbs this renderer owns (`officeFloorActionStore`).
+   * It sits below `handleActivate` on purpose: `floorWalkUp` is that verb, and
+   * the strip's errand row is markless — the taskbar knows who you owe a word
+   * to and this component is the only thing that knows where they are standing
+   * right now, so resolving the tile here is what makes an unreachable target
+   * degrade to their person card instead of to silence.
+   */
+  const floorAction = useSyncExternalStore(
+    subscribeOfficeFloorAction,
+    getOfficeFloorAction,
+    getOfficeFloorAction
+  );
+  const handledFloorActionRef = useRef(0);
+  useEffect(() => {
+    if (floorAction.actionNonce <= handledFloorActionRef.current) return;
+    handledFloorActionRef.current = floorAction.actionNonce;
+    const { request } = floorAction;
+    if (!request) return;
+    if (request.type === 'floorTalk') {
+      activity.startTalk(request.colleagueId, request.mark);
+      return;
+    }
+    if (request.type === 'floorWalkUp') {
+      handleActivate(request.colleagueId);
+      return;
+    }
+    if (request.type === 'floorSceneJoin') {
+      if (request.kind === 'battle') {
+        sceneHandlers?.onJoinBattle?.();
+      } else {
+        sceneHandlers?.onJoinCoffee?.();
+      }
+    }
+  }, [floorAction, activity, handleActivate, sceneHandlers]);
 
   // The room in one sentence, for whoever is not looking at it. Derived from
   // the state already on this component, so it can never disagree with what the
