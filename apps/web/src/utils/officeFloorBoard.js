@@ -501,9 +501,9 @@ export function boardFrom({ contentType = 'mermaid', diagramSource = '' } = {}) 
   const shape = SHAPE_BY_CONTENT_TYPE[contentType];
   if (!shape) return null;
 
-  let nodes = 0;
+  let nodes;
   let edges = 0;
-  let labels = [];
+  let labels;
 
   if (contentType === 'mermaid') {
     const facts = mermaidFacts(source);
