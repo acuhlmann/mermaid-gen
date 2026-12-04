@@ -206,10 +206,28 @@ export function officeStatusOf(snapshot, colleagueId) {
 /**
  * Where pressing the presence strip should take you.
  *
+ * **The renderer is an input, and the errand is the reason.** Every
+ * floor-aware follow above got here by being a floor-*only* kind — `shopJoin`
+ * and `sceneJoin` do not exist at a desk, so the kind alone named the
+ * renderer. An errand exists in both worlds and its answer is different in
+ * each: at the desk the whole payoff is standing up, and on the floor you are
+ * already standing, so `standUp()` returns at its first line and the press
+ * does **nothing at all** — measured as the one press of the twelve this strip
+ * can show that changes no store, with the same row at the desk as the
+ * control. So the follow asks where you are, and on the floor it walks you to
+ * them, which is the verb the room already owns (`handleActivate` in
+ * `OfficeFloor.jsx`: over to their tile when the room allows it, their person
+ * card when it does not — so an unreachable target degrades to a card rather
+ * than to silence).
+ *
+ * `viewMode` is optional and defaults to the desk, because that is the answer
+ * for every kind but this one.
+ *
  * @param {OfficeNext | null | undefined} next
- * @returns {{ action: 'standUp' | 'messenger' | 'inbox' | 'invite' | 'floorTalk' | 'floorSceneJoin', colleagueId?: string, emailId?: string, mark?: { x: number, y: number }, sceneKind?: 'coffee' | 'battle' }}
+ * @param {{ viewMode?: 'desk' | 'floor' }} [ctx]
+ * @returns {{ action: 'standUp' | 'messenger' | 'inbox' | 'invite' | 'floorTalk' | 'floorSceneJoin' | 'floorWalkUp', colleagueId?: string, emailId?: string, mark?: { x: number, y: number }, sceneKind?: 'coffee' | 'battle' }}
  */
-export function presenceFollowOf(next) {
+export function presenceFollowOf(next, ctx = {}) {
   switch (next?.kind) {
     case 'talk':
       return {
@@ -235,8 +253,11 @@ export function presenceFollowOf(next) {
         action: 'floorSceneJoin',
         sceneKind: next.meta?.sceneKind === 'battle' ? 'battle' : 'coffee'
       };
-    case 'walkby':
     case 'errand':
+      return ctx.viewMode === 'floor' && next.ids?.[0]
+        ? { action: 'floorWalkUp', colleagueId: next.ids[0] }
+        : { action: 'standUp' };
+    case 'walkby':
       return { action: 'standUp' };
     default:
       return { action: 'standUp' };

@@ -289,10 +289,81 @@ describe('presenceFollowOf', () => {
     expect(presenceFollowOf({ kind: 'meeting', ids: ['scrumMaster'] }).action).toBe('invite');
   });
 
-  it('stands you up for floor-native obligations', () => {
+  it('stands you up for floor-native obligations, read from the desk', () => {
     for (const kind of ['walkby', 'errand']) {
       expect(presenceFollowOf({ kind, ids: ['jared'] }).action).toBe('standUp');
+      expect(presenceFollowOf({ kind, ids: ['jared'] }, { viewMode: 'desk' }).action).toBe(
+        'standUp'
+      );
     }
+  });
+
+  /*
+   * The errand is the only obligation that exists in both renderers, so it is
+   * the only one whose answer the kind alone cannot give. `standUp()` while
+   * already standing returns at its first line, which made this the one press
+   * of the twelve this strip can show that changed nothing at all.
+   */
+  it('walks you over to an errand target when you are already standing', () => {
+    expect(
+      presenceFollowOf(
+        { kind: 'errand', ids: ['chad'], meta: { fromId: 'hr' } },
+        {
+          viewMode: 'floor'
+        }
+      )
+    ).toEqual({ action: 'floorWalkUp', colleagueId: 'chad' });
+  });
+
+  it('keeps standing you up when the errand has nobody to walk to', () => {
+    expect(presenceFollowOf({ kind: 'errand', ids: [] }, { viewMode: 'floor' }).action).toBe(
+      'standUp'
+    );
+  });
+
+  /*
+   * The invariant, swept: nothing the strip can surface while you are standing
+   * may answer with the one verb that is a no-op there. The fixture table is
+   * hand-written, which is this sensor's cost — a seventh `OfficeNextKind` has
+   * to be added here or it is swept by nothing — so the row count is asserted
+   * beside it, the way a derived loop needs a companion non-empty assertion.
+   */
+  it('never answers a standing press with the verb that does nothing', () => {
+    const floorNext = {
+      shopJoin: { colleagueId: 'chad', partnerId: 'intern', mark: { x: 4, y: 6 } },
+      sceneJoin: null
+    };
+    const fixtures = [
+      ['talk', { imHistory: [{ colleagueId: 'intern', read: false }] }, null],
+      ['meeting', { meetingInvite: { colleagueId: 'scrumMaster', attendees: ['jared'] } }, null],
+      ['errand', { errand: { colleagueId: 'chad', fromId: 'hr' } }, null],
+      ['email', { emails: [{ id: 'email-1', colleagueId: 'hr', read: false, training: 1 }] }, null],
+      ['shopJoin', {}, floorNext],
+      [
+        'sceneJoin',
+        {},
+        {
+          shopJoin: null,
+          sceneJoin: { colleagueId: 'gilfoyle', participants: ['gilfoyle'], kind: 'coffee' }
+        }
+      ]
+    ];
+
+    const rows = fixtures.map(([label, snapshot, next]) => {
+      const obligation = officeNextOf(snapshot, { viewMode: 'floor', floorNext: next });
+      return {
+        label,
+        kind: obligation?.kind ?? null,
+        action: presenceFollowOf(obligation, { viewMode: 'floor' }).action
+      };
+    });
+
+    expect(rows).toHaveLength(6);
+    expect(rows.map((row) => row.kind)).toEqual(fixtures.map(([label]) => label));
+    expect(
+      rows.filter((row) => row.action === 'standUp'),
+      'a press that resolves to standUp while you are already standing does nothing at all'
+    ).toEqual([]);
   });
 
   it('walks you into overheard shop talk on the floor', () => {

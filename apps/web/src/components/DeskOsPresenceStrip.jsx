@@ -15,7 +15,11 @@ import { createPortal } from 'react-dom';
 import { PersonaFace } from './personaFaces/index.jsx';
 import { formatLocale } from '../i18n/formatLocale.js';
 import { openDeskCommsPanel, readDeskCommsAnchorRect } from '../state/deskCommsUiStore.js';
-import { requestFloorSceneJoin, requestFloorShopJoin } from '../state/officeFloorActionStore.js';
+import {
+  requestFloorSceneJoin,
+  requestFloorShopJoin,
+  requestFloorWalkUp
+} from '../state/officeFloorActionStore.js';
 import { getOfficeFloorNext, subscribeOfficeFloorNext } from '../state/officeFloorNextStore.js';
 import { requestOfficeMessengerOpen } from '../state/officeMessengerUiStore.js';
 import { getOfficeSnapshot, subscribe } from '../state/officeMomentStore.js';
@@ -147,6 +151,16 @@ function pressCopy(follow, caption, copy) {
         aria: formatLocale(copy.ariaFloorSceneJoin, { status: caption }),
         title: `${caption} — ${copy.titleFloorSceneJoin}`
       };
+    /*
+     * Its own copy rather than `floorTalk`'s: the verb is the same walk, and
+     * "join in" is a sentence about a conversation already happening, which an
+     * errand is not.
+     */
+    case 'floorWalkUp':
+      return {
+        aria: formatLocale(copy.ariaFloorWalkUp, { status: caption }),
+        title: `${caption} — ${copy.titleFloorWalkUp}`
+      };
     default:
       return {
         aria: formatLocale(copy.aria, { status: caption }),
@@ -176,6 +190,10 @@ function followPresence(follow) {
   }
   if (follow.action === 'floorSceneJoin' && follow.sceneKind) {
     requestFloorSceneJoin(follow.sceneKind);
+    return;
+  }
+  if (follow.action === 'floorWalkUp' && follow.colleagueId) {
+    requestFloorWalkUp(follow.colleagueId);
     return;
   }
   standUp();
@@ -255,7 +273,12 @@ export default function DeskOsPresenceStrip() {
 
   if (!next) return null;
 
-  const follow = presenceFollowOf(next);
+  /*
+   * The renderer is an argument: on the floor an errand's press is a walk, and
+   * `standUp()` while already standing is a no-op — the one press this strip
+   * could show that did nothing at all.
+   */
+  const follow = presenceFollowOf(next, { viewMode });
   const caption = captionFor(next, copy);
   const press = pressCopy(follow, caption, copy);
   const shown = next.ids.slice(0, MAX_FACES);
