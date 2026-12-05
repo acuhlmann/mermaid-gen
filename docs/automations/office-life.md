@@ -136,11 +136,15 @@ is about. `test:floor` is a geometry-and-behaviour set: it does not contain `off
 npx vitest run test/officeLocale test/officeVoiceMedium test/officeCadence test/officeMoment \
   test/officeLog test/officeImThreads test/officeWorkingMemory test/officeWireContract \
   test/uiLocale test/deskOs test/officeComponents test/castTiers test/officeErrand \
+  test/officeWalkByMemory test/officeSceneDeclineMemory test/officeInviteMemory \
+  test/officeSceneJoinMemory test/officeHuddleMemory test/officeMeetingMemory \
   --root apps/web
 ```
 
-Measured 2026-09-05: **19 files / 348 cases / 10.3 s** (`test:floor` is 37 files / 572 cases /
-23.0 s). Three of those nineteen are the ones this playbook's rules actually depend on:
+Measured 2026-12-05: **25 files / 557 cases / 22.3 s** (was 19 / 482 / 16.8 s before the six
+`*Memory` suites joined the ladder — those edges had CI coverage via `test:affected` but were
+invisible to every preamble loop here). `test:floor` is a separate geometry set — run it too.
+Three of the copy/cadence ladder files this playbook's rules actually depend on:
 `officeLocale` catches a key added to English and missing from zh-CN — a feature that silently does
 not exist in that language; `officeVoiceMedium` catches the floor reading a typed IM aloud;
 `officeCadence` catches a cap declared at the use site instead of in the appetite table.
