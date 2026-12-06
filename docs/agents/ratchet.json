@@ -95,9 +95,9 @@
         "reason": "2026-11-30: 472→473 — measured suite file growth on main since 2026-11-29."
       },
       "cases": {
-        "budget": 5642,
+        "budget": 5643,
         "initial": 3675,
-        "reason": "2026-12-04: 5633→5642 — upstream suite growth on main since 2026-12-03."
+        "reason": "2026-12-06: 5642→5643 — inferDiagramType RULE_PACK_TYPES alignment test added this run."
       }
     }
   }

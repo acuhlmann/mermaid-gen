@@ -32,6 +32,7 @@ describe('PersonaFace', () => {
   });
 
   it('gives each cast member a visually distinct face', () => {
+    expect(ALL_IDS.length, 'no cast members — this proves nothing').toBeGreaterThan(0);
     const shapes = new Set();
     for (const id of ALL_IDS) {
       const { container } = render(<PersonaFace id={id} />);

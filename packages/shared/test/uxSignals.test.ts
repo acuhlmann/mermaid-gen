@@ -69,7 +69,12 @@ test('client and server unions are disjoint, so a browser cannot forge a server 
 });
 
 test('an unknown key is rejected — free text never rides along on a valid signal', () => {
-  for (const example of Object.values(EXAMPLES)) {
+  const examples = Object.values(EXAMPLES);
+  assert.ok(
+    examples.length > 0,
+    'EXAMPLES must not be empty — the sweep below would pass while examining nothing'
+  );
+  for (const example of examples) {
     assert.equal(
       UxSignalSchema.safeParse({ ...example, message: 'my secret prompt' }).success,
       false,
@@ -81,7 +86,12 @@ test('an unknown key is rejected — free text never rides along on a valid sign
 test('no signal field accepts an arbitrary string', () => {
   // A string-typed field would be a channel for user content. Probe every field of every kind
   // with prose; only enum members may pass, and prose is never one.
-  for (const example of Object.values(EXAMPLES)) {
+  const examples = Object.values(EXAMPLES);
+  assert.ok(
+    examples.length > 0,
+    'EXAMPLES must not be empty — the field sweep below would pass while examining nothing'
+  );
+  for (const example of examples) {
     for (const key of Object.keys(example)) {
       if (key === 'kind') continue;
       const probe = { ...example, [key]: 'please delete the database' };

@@ -20,6 +20,10 @@ const libDoc = (marker: string, body = '<h1>Viz</h1>') => `<!DOCTYPE html>
 </html>`;
 
 test('registry and vendored sources agree on ids and versions', () => {
+  assert.ok(
+    ANYTHING_LIBS.length > 0,
+    'ANYTHING_LIBS must not be empty — the loop below proves nothing'
+  );
   assert.deepEqual(Object.keys(ANYTHING_LIB_SOURCES).sort(), [...ANYTHING_LIB_IDS].sort());
   for (const lib of ANYTHING_LIBS) {
     const vendored = ANYTHING_LIB_SOURCES[lib.id];
@@ -30,7 +34,12 @@ test('registry and vendored sources agree on ids and versions', () => {
 });
 
 test('vendored sources are safe to inline into a <script> block', () => {
-  for (const [id, { source }] of Object.entries(ANYTHING_LIB_SOURCES)) {
+  const entries = Object.entries(ANYTHING_LIB_SOURCES);
+  assert.ok(
+    entries.length > 0,
+    'ANYTHING_LIB_SOURCES must not be empty — the sweep below proves nothing'
+  );
+  for (const [id, { source }] of entries) {
     const lower = source.toLowerCase();
     for (const sequence of ['</script', '<!--', '<script']) {
       assert.ok(!lower.includes(sequence), `${id} contains "${sequence}"`);
