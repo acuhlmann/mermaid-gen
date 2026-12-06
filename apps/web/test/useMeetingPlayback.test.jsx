@@ -217,6 +217,10 @@ describe('useMeetingPlayback', () => {
       await Promise.resolve();
     });
     expect(result.current.meeting.state).toBe('ended');
+    expect(
+      SCRIPT.beats.length,
+      'meeting script has no beats — the sweep below proves nothing'
+    ).toBeGreaterThan(0);
     expect(narrateBeat).toHaveBeenCalledTimes(SCRIPT.beats.length);
     expect(narrateBeat.mock.calls.every(([beat]) => beat.speakerId !== 'you')).toBe(true);
 

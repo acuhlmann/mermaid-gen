@@ -998,7 +998,9 @@ describe('GodAltarPanel & GodAltarModal', () => {
       expect(screen.getByTestId('god-workflow-run-badge').textContent).toContain('completed');
       expect(screen.getByTestId('god-workflow-run-badge').textContent).not.toContain('in_progress');
 
-      await vi.advanceTimersByTimeAsync(12_500);
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(12_500);
+      });
       expect(pollCount).toBe(2);
     } finally {
       vi.useRealTimers();

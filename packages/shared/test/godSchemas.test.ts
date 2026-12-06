@@ -157,6 +157,7 @@ test('the recorded reason is an enum, and the digest is numbers only', () => {
     'insufficient_signals'
   ];
   const act = ['go', 'gate', 'tier_not_wired', 'brief_not_live', 'brief_invalid', 'insufficient'];
+  assert.ok(gate.length > 0 && act.length > 0, 'reason probe lists must not be empty');
   for (const reason of [...gate, ...act]) {
     assert.equal(GodTickReasonSchema.safeParse(reason).success, true, reason);
   }
