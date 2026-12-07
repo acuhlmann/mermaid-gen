@@ -100,7 +100,12 @@ test('parseAdvisorReply tolerates malformed json and missing suggestion', () => 
 // field to "comment" and every reply died in parseAdvisorReply's `!suggestion` branch,
 // so the seat silently never spoke. Each comment-capable card must re-anchor the field.
 test('comment-capable personas keep the text in the "suggestion" field', () => {
-  for (const persona of ['richard', 'dinesh', 'erlich']) {
+  const commentCapablePersonas = ['richard', 'dinesh', 'erlich'];
+  assert.ok(
+    commentCapablePersonas.length > 0,
+    'comment-capable persona list must not be empty — the sweep below would pass while examining nothing'
+  );
+  for (const persona of commentCapablePersonas) {
     const prompt = buildAdvisorSystemPrompt(persona, 'mermaid');
     assert.match(
       prompt,
