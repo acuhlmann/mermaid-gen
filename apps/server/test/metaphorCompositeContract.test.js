@@ -64,6 +64,10 @@ test('manual Composite v2 walkthrough fixtures all pass strict validation', asyn
     'composite-music-festival-logistics.json',
     'composite-sentient-toaster-memory-palace.json'
   ];
+  assert.ok(
+    fixtureNames.length > 0,
+    'fixtureNames must not be empty — the sweep below would pass while examining nothing'
+  );
   for (const fixtureName of fixtureNames) {
     const source = await readFile(
       new URL(`../../../docs/fixtures/metaphor3d/${fixtureName}`, import.meta.url),

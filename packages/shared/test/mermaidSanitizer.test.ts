@@ -42,7 +42,12 @@ test('stripUnsupportedStyleDirectives removes classDef from a mindmap (the "only
 });
 
 test('stripUnsupportedStyleDirectives strips class/style/linkStyle from styling-free types', () => {
-  for (const header of ['pie showData', 'journey', 'timeline', 'gitGraph', 'sankey-beta']) {
+  const stylingFreeHeaders = ['pie showData', 'journey', 'timeline', 'gitGraph', 'sankey-beta'];
+  assert.ok(
+    stylingFreeHeaders.length > 0,
+    'styling-free header list must not be empty — the sweep below would pass while examining nothing'
+  );
+  for (const header of stylingFreeHeaders) {
     const src = `${header}\n  title T\nclassDef a fill:#000\nclass N a\nstyle N fill:#111\nlinkStyle 0 stroke:#222`;
     const out = __internal.stripUnsupportedStyleDirectives(src);
     assert.ok(out, `expected a rewrite for ${header}`);
@@ -51,14 +56,19 @@ test('stripUnsupportedStyleDirectives strips class/style/linkStyle from styling-
 });
 
 test('stripUnsupportedStyleDirectives leaves styling-capable types untouched', () => {
-  for (const src of [
+  const stylingCapableSources = [
     'flowchart TD\n  A --> B\n  classDef hot fill:#f00\n  class A hot\n  style B fill:#0f0\n  linkStyle 0 stroke:#00f',
     'stateDiagram-v2\n  [*] --> S\n  classDef hot fill:#f00\n  class S hot',
     'classDiagram\n  class Animal\n  classDef hot fill:#f00',
     // block-beta / quadrantChart DO support styling — must not be stripped even when failing
     'block-beta\n  columns 1\n  A\n  style A fill:#f00',
     'quadrantChart\n  title T\n  classDef hot fill:#f00'
-  ]) {
+  ];
+  assert.ok(
+    stylingCapableSources.length > 0,
+    'styling-capable source list must not be empty — the sweep below would pass while examining nothing'
+  );
+  for (const src of stylingCapableSources) {
     assert.equal(__internal.stripUnsupportedStyleDirectives(src), null);
   }
 });

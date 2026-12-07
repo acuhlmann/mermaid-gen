@@ -17,6 +17,10 @@ const allComponents = (doc) =>
 
 describe('buildCannedTrainingForm', () => {
   it('produces a document that passes the real forms validator at every step', () => {
+    expect(
+      TRAINING_STEPS,
+      'TRAINING_STEPS must be positive — the loop below would pass while examining nothing'
+    ).toBeGreaterThan(0);
     for (let step = 1; step <= TRAINING_STEPS; step += 1) {
       const result = parseFormsA2ui(buildCannedTrainingForm({ step }));
       expect(result.ok, `step ${step}: ${result.ok ? '' : result.error}`).toBe(true);

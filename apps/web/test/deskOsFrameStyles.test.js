@@ -337,12 +337,17 @@ describe('office window placement', () => {
     // moves up, a window silently wins back its desktop footprint on a phone.
     const sheetIdx = css.indexOf('.floating-window.floating-window--sheet {');
     expect(sheetIdx).toBeGreaterThan(-1);
-    for (const selector of [
+    const windowSizeSelectors = [
       '.office-messenger {',
       '.office-inbox-popover {',
       '.office-meeting-room {',
       '.office-training-window {'
-    ]) {
+    ];
+    expect(
+      windowSizeSelectors.length,
+      'window size selectors must not be empty — the sweep below would pass while examining nothing'
+    ).toBeGreaterThan(0);
+    for (const selector of windowSizeSelectors) {
       expect(css.lastIndexOf(selector), selector).toBeLessThan(sheetIdx);
     }
   });

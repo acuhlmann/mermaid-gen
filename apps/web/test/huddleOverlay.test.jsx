@@ -69,6 +69,10 @@ describe('HuddleOverlay', () => {
 
   it('seats every teammate around the canvas while the script is still loading', () => {
     render(<HuddleOverlay huddle={huddle({ beats: [], phase: 'gathering' })} />);
+    expect(
+      ATTENDEES.length,
+      'ATTENDEES must not be empty — the sweep below would pass while examining nothing'
+    ).toBeGreaterThan(0);
     for (const id of ATTENDEES) {
       expect(screen.getByTestId(`office-huddle-seat-${id}`)).toBeTruthy();
     }
