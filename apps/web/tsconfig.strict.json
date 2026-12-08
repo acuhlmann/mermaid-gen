@@ -53,6 +53,8 @@
     "src/utils/viewportBounds.ts",
     "src/utils/coldStartGate.ts",
     "src/utils/diagramViewportFit.ts",
+    "src/utils/officeCaptions.ts",
+    "src/utils/radialMenuLayout.ts",
     "src/utils/thinkingProseEnrich.tsx",
     "src/state/diagramWireTypes.ts",
     "src/state/diagramSession.ts",
