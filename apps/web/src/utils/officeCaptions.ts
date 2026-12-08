@@ -6,11 +6,10 @@
  * nothing is speaking aloud, text stays visible so the line is never lost.
  */
 
-/**
- * @param {{ captions?: boolean, voiceActive?: boolean }} opts
- * @returns {boolean}
- */
-export function shouldShowSpokenText({ captions = false, voiceActive = false } = {}) {
+export function shouldShowSpokenText({
+  captions = false,
+  voiceActive = false
+}: { captions?: boolean; voiceActive?: boolean } = {}): boolean {
   return Boolean(captions) || !voiceActive;
 }
 
@@ -27,11 +26,12 @@ export function shouldShowSpokenText({ captions = false, voiceActive = false } =
  * Deliberately NOT applied to the coffee/battle cards — those reveal all their
  * lines at once by design (they have no narrator), so there is no "current"
  * line to mark. See the `useScenePacing` note in CLAUDE.md.
- *
- * @param {{ lineCount?: number, playing?: boolean, voiceActive?: boolean }} opts
- * @returns {number} 0-based index of the spoken line, or -1 for none.
  */
-export function activeCaptionIndex({ lineCount = 0, playing = false, voiceActive = false } = {}) {
+export function activeCaptionIndex({
+  lineCount = 0,
+  playing = false,
+  voiceActive = false
+}: { lineCount?: number; playing?: boolean; voiceActive?: boolean } = {}): number {
   if (!playing || !voiceActive) return -1;
   if (!Number.isFinite(lineCount) || lineCount <= 0) return -1;
   return lineCount - 1;
