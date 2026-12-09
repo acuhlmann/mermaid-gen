@@ -41,7 +41,7 @@ Priority list (by edit churn × LOC):
    `copilotCollaborationRoutes.ts`; included in `apps/server/tsconfig.strict.json`
    with `diagramStateStore.ts` and `sessionEventBus.ts`. Factory ESLint rules gated
    on `**/*.{ts,tsx}` are enabled via `packages/eslint-config/factoryPluginCompat.js`.
-2. `apps/server/src/agents/mermaidLangChainAgent.js` (~1 156 LOC) — once
+2. `apps/server/src/agents/mermaidLangChainAgent.js` (~1 052 LOC) — once
    `ToolApplyResultSchema` (ADR-0005's sibling work) is wired everywhere,
    the agent boundary is fully typed.
 3. `apps/server/src/mcp/mcpServer.js` (~309 LOC) — per-tool split in progress
