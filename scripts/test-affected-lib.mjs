@@ -95,6 +95,7 @@ export const AGENT_TOOLING_BLAST_TESTS = [
   'scripts/verify-eslint-guidance-sync.test.mjs',
   'scripts/verify-isometric-floor-suites.test.mjs',
   'scripts/verify-mermaid-pins.test.mjs',
+  'scripts/verify-mermaid-type-registries.test.mjs',
   'scripts/verify-monolith-loc-register.test.mjs',
   'scripts/verify-prettier-ignore-sync.test.mjs',
   'scripts/verify-ratchet-no-gate.test.mjs',
@@ -395,6 +396,13 @@ export const BLAST_RADIUS_RULES = [
     match:
       /(^|\/)package\.json$|apps\/server\/src\/mcp\/apps\/mcpAppDiagramPreview\.js|scripts\/verify-mermaid-pins\.mjs/,
     tests: ['scripts/verify-mermaid-pins.test.mjs']
+  },
+  {
+    // Heuristic gate, sanitizer header allowlist, and syntax rule packs are three hand-maintained
+    // lists that must agree for every gated diagram type — see docs/agent-blast-radius.md.
+    match:
+      /packages\/shared\/src\/mermaidSanitizer\.ts|apps\/server\/src\/agents\/mermaidReliabilitySkill\.js|apps\/server\/src\/prompts\/mermaidSyntaxGuard\.js|scripts\/verify-mermaid-type-registries\.mjs/,
+    tests: ['scripts/verify-mermaid-type-registries.test.mjs']
   },
   {
     // CLAUDE.md's file-size budgets bullet carries hand-maintained ~LOC figures (improve item 1).
