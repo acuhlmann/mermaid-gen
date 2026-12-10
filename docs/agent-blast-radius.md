@@ -104,7 +104,9 @@ Run: `npm run check:fast` when only shared changed; `npm run check` otherwise.
 A Mermaid major release is not one dependency line, and a new diagram type is not one allowlist. Both
 have silent failure modes, so the sensor in
 [`scripts/verify-mermaid-pins.mjs`](../scripts/verify-mermaid-pins.mjs) checks the version coupling
-mechanically; it cannot catch the type registries, which are below.
+mechanically; the three gate-level prefix lists below are compared by
+[`scripts/verify-mermaid-type-registries.mjs`](../scripts/verify-mermaid-type-registries.mjs)
+(`node scripts/verify-mermaid-type-registries.mjs`); the remaining registries are still manual.
 
 | Layer                 | Location                                                                                                                                                                                                                                                                                                      |
 | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -126,7 +128,8 @@ corpus. jsdom's stubbed `getBBox` inflates viewBoxes by roughly three orders of 
 one flowchart: 204704 px for v12 and 43096 px for v11, against 360 and 239 in Chromium), so it can prove
 a diagram parses and renders but never that it is sized sanely.
 
-Run: `npm run verify:mermaid-pins`, then `npm run test -w packages/shared && npm run test -w apps/server`
+Run: `npm run verify:mermaid-pins`, `node scripts/verify-mermaid-type-registries.mjs`, then
+`npm run test -w packages/shared && npm run test -w apps/server`
 
 ## Deliverable format UI (mode picker)
 
