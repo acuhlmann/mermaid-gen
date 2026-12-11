@@ -240,6 +240,15 @@ export function baseConfig({ env = 'node', tighten = false, workspaceDir = '.' }
       rules: {
         'no-self-assign': 'error'
       }
+    },
+    // ADR-0007: promoted 2026-12-11 (improve, lint severity promotion). Quiet-period
+    // evidence: `git log --since="2 weeks ago" -S'no-empty' -- '**/*.{js,jsx,ts,tsx}'`
+    // returned empty; full-repo lint reported zero no-empty warnings before promotion.
+    {
+      files: ['**/*.{js,jsx,mjs,cjs,ts,tsx}'],
+      rules: {
+        'no-empty': 'error'
+      }
     }
   ];
 }
