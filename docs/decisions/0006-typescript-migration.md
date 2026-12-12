@@ -198,6 +198,16 @@ typecheck:strict` and `scripts/verify-strict-islands.mjs`.
   `apps/server/tsconfig.strict.json` lists **33**. Counts stay in the tsconfig files and
   `npm run verify:strict-islands` rather than in this ADR's priority list.
 
+### 2026-12-12 — office monoliths on the ratchet
+
+- **`monolithLoc`:** `officeCast.js`, `OfficeFloor.css`, `OfficeLayer.jsx`, and
+  `officeFloorPlan.js` now appear in `docs/agents/ratchet.json` (measured **2720 / 2048 / 1945 /
+  1096** LOC). They were absent since `office-life` stood up, so `verify:ratchet` could not trend
+  the office floor's four largest files until tonight's `improve` doc-drift slice.
+- **Strict islands (measured):** `apps/web/tsconfig.strict.json` lists **48** files;
+  `apps/server/tsconfig.strict.json` lists **33** — same counts as `verify:ratchet`'s
+  `strictIslandFiles` budgets after the 2026-12-08 TS leaves.
+
 ## Consequences
 
 - Sliding ratchet: every PR that touches a `.js` file is an opportunity to
