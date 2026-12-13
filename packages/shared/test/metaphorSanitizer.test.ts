@@ -961,7 +961,13 @@ test('sanitizeMetaphorDsl deduplicates composite item ids so anchors stay unambi
 });
 
 test('Composite v1 explicit adjacent and overlay layouts remain valid', () => {
-  for (const layout of ['adjacent', 'overlay'] as const) {
+  const layouts = ['adjacent', 'overlay'] as const;
+  assert.equal(
+    layouts.length,
+    2,
+    'composite layout sweep must cover both v1 layouts — an empty list passes while examining nothing'
+  );
+  for (const layout of layouts) {
     const parsed = MetaphorDslSchema.safeParse({
       metaphor: 'composite',
       scene: {},
@@ -1271,6 +1277,10 @@ function parsesWith(kind: string, field: string, value: unknown): boolean {
 }
 
 test('METAPHOR_NUMERIC_FIELDS carries exactly the numeric fields the schema has', () => {
+  assert.ok(
+    METAPHOR_BASE_KINDS.length > 0,
+    'METAPHOR_BASE_KINDS must not be empty — the sweep below would pass while examining nothing'
+  );
   for (const kind of METAPHOR_BASE_KINDS) {
     const fromSchema = numericFieldsOf(kind);
     const fromTable = METAPHOR_NUMERIC_FIELDS[kind].map((entry) => entry.field).sort();
@@ -1286,6 +1296,10 @@ test('METAPHOR_NUMERIC_FIELDS carries exactly the numeric fields the schema has'
 
 test('every METAPHOR_NUMERIC_FIELDS bound is the schema bound, not a hand-copy of it', () => {
   const epsilon = 1e-6;
+  assert.ok(
+    METAPHOR_BASE_KINDS.length > 0,
+    'METAPHOR_BASE_KINDS must not be empty — the sweep below would pass while examining nothing'
+  );
   for (const kind of METAPHOR_BASE_KINDS) {
     for (const bound of METAPHOR_NUMERIC_FIELDS[kind]) {
       const where = `${kind}.${bound.field}`;
@@ -1309,6 +1323,10 @@ test('every METAPHOR_NUMERIC_FIELDS bound is the schema bound, not a hand-copy o
 });
 
 test('every numeric field rescues an overshoot and an undershoot, on every kind', () => {
+  assert.ok(
+    METAPHOR_BASE_KINDS.length > 0,
+    'METAPHOR_BASE_KINDS must not be empty — the sweep below would pass while examining nothing'
+  );
   for (const kind of METAPHOR_BASE_KINDS) {
     for (const bound of METAPHOR_NUMERIC_FIELDS[kind]) {
       for (const overshoot of [bound.max * 10 + 100, bound.min - 1000]) {
@@ -1330,6 +1348,10 @@ test('every numeric field rescues an overshoot and an undershoot, on every kind'
 });
 
 test('every numeric field accepts the number written as text, on every kind', () => {
+  assert.ok(
+    METAPHOR_BASE_KINDS.length > 0,
+    'METAPHOR_BASE_KINDS must not be empty — the sweep below would pass while examining nothing'
+  );
   for (const kind of METAPHOR_BASE_KINDS) {
     for (const bound of METAPHOR_NUMERIC_FIELDS[kind]) {
       const inRange = (bound.min + bound.max) / 2;
