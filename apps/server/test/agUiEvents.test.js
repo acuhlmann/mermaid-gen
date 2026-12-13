@@ -197,6 +197,10 @@ test('createAgentStreamEmitter translates a full legacy lifecycle into AG-UI eve
   assert.equal(captured[finished].result.revisionChanged, true);
 
   // Every emitted event must validate against the AG-UI discriminated union.
+  assert.ok(
+    captured.length > 0,
+    'legacy lifecycle must emit events — an empty capture passes the sweep while examining nothing'
+  );
   for (const e of captured) {
     EventSchemas.parse(e);
   }
@@ -220,6 +224,10 @@ test('createAgentStreamEmitter on legacy error closes open message + emits RUN_E
   assert.ok(endIdx > 0, 'should close text message before erroring');
   assert.equal(captured[errIdx].message, 'boom');
   assert.equal(captured[errIdx].code, 'oops');
+  assert.ok(
+    captured.length > 0,
+    'error lifecycle must emit events — an empty capture passes the sweep while examining nothing'
+  );
   for (const e of captured) {
     EventSchemas.parse(e);
   }
