@@ -124,6 +124,7 @@ export const METAPHOR_BLAST_TESTS = [
   'apps/server/test/metaphorFocusInstructions.test.js',
   'apps/server/test/metaphorLangChainAgent.test.js',
   'apps/server/test/metaphorSyntaxFixer.test.js',
+  'apps/server/test/metaphorSyntaxGuard.test.js',
   'apps/web/test/compositeScene.test.js',
   'apps/web/test/fusedCompositePlanner.test.js',
   'apps/web/test/fusedLabelReach.test.js',

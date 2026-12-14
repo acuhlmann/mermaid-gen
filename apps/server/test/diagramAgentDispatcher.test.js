@@ -29,6 +29,10 @@ test('createDiagramAgentDispatcher routes applyIntent by contentType', async () 
     ['forms', 'forms'],
     [undefined, 'mermaid']
   ];
+  assert.ok(
+    cases.length > 0,
+    'routing cases must not be empty — the sweep below would pass while examining nothing'
+  );
 
   for (const [contentType, expectedLabel] of cases) {
     const result = await dispatcher.applyIntent({ contentType, prompt: 'go' });
