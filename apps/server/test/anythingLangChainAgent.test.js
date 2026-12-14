@@ -73,7 +73,10 @@ test('buildAgent requests output-token headroom so large documents do not trunca
 
   await service.applyIntent({ prompt: 'explain how tides work', modelProfile: 'fast' });
 
-  assert.ok(chatModelCalls.length > 0, 'expected createChatModel to be invoked');
+  assert.ok(
+    chatModelCalls.length > 0,
+    'expected createChatModel to be invoked — the sweep below would pass while examining nothing'
+  );
   for (const call of chatModelCalls) {
     // A backend's default max output (often ~8K tokens) truncates ordinary Anything
     // documents mid-<script> well before ANYTHING_HTML_MAX_LENGTH — see the ledger note

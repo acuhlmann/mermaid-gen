@@ -3,7 +3,10 @@ import assert from 'node:assert/strict';
 import { getRulePack, RULE_PACK_TYPES } from '../src/prompts/mermaidSyntaxGuard.js';
 
 test('every supported diagram type has a non-trivial rule pack', () => {
-  assert.ok(RULE_PACK_TYPES.length >= 15);
+  assert.ok(
+    RULE_PACK_TYPES.length >= 15,
+    'RULE_PACK_TYPES must not be empty — the sweep below would pass while examining nothing'
+  );
   for (const type of RULE_PACK_TYPES) {
     const pack = getRulePack(type);
     assert.ok(typeof pack === 'string');
