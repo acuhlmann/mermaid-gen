@@ -1,33 +1,33 @@
+import type { CSSProperties } from 'react';
+
 /** Fixed positioning for taskbar-anchored office comms popovers. */
 
 const DEFAULT_GAP_PX = 8;
 const DEFAULT_SAFE_INSET_PX = 8;
 const FALLBACK_TOP_CHROME_PX = 56;
 
-/**
- * Bottom edge of the logo + desk-os-menubar strip. Popovers may rise to just
- * under that — not into it.
- * @returns {number}
- */
-function readTopChromeBottomPx() {
+/** Bottom edge of the logo + desk-os-menubar strip. Popovers may rise to just under that — not into it. */
+function readTopChromeBottomPx(): number {
   if (typeof document === 'undefined') return FALLBACK_TOP_CHROME_PX;
   const topShell = document.querySelector('.top-shell');
   const bottom = topShell?.getBoundingClientRect()?.bottom;
   return typeof bottom === 'number' && bottom > 0 ? bottom : FALLBACK_TOP_CHROME_PX;
 }
 
-/**
- * @param {{ left: number, top: number, width: number, height: number }} anchorRect
- * @param {{
- *   gapPx?: number;
- *   safeInsetPx?: number;
- *   maxWidthPx?: number;
- *   minWidthPx?: number;
- *   fillHeight?: boolean;
- * }} [options]
- * @returns {import('react').CSSProperties}
- */
-export function computeTaskbarPopoverStyle(anchorRect, options = {}) {
+type AnchorRect = { left: number; top: number; width: number; height: number };
+
+type TaskbarPopoverOptions = {
+  gapPx?: number;
+  safeInsetPx?: number;
+  maxWidthPx?: number;
+  minWidthPx?: number;
+  fillHeight?: boolean;
+};
+
+export function computeTaskbarPopoverStyle(
+  anchorRect: AnchorRect,
+  options: TaskbarPopoverOptions = {}
+): CSSProperties {
   const gapPx = options.gapPx ?? DEFAULT_GAP_PX;
   const safeInsetPx = options.safeInsetPx ?? DEFAULT_SAFE_INSET_PX;
   const maxWidthPx = options.maxWidthPx ?? 360;
