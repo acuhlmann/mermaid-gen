@@ -55,6 +55,8 @@
     "src/utils/diagramViewportFit.ts",
     "src/utils/officeCaptions.ts",
     "src/utils/radialMenuLayout.ts",
+    "src/utils/insightRetryDescriptor.ts",
+    "src/utils/taskbarPopoverStyle.ts",
     "src/utils/thinkingProseEnrich.tsx",
     "src/state/diagramWireTypes.ts",
     "src/state/diagramSession.ts",
