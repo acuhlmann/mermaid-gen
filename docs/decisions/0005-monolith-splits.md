@@ -114,8 +114,11 @@ they need access to outer-closure state.
   were already in `mermaidAnalysisPrompts.js`; repair/mutation prompt builders →
   `mermaidRepairPrompts.js`. Hub **~1 156 → ~1 052 LOC**; invoke/repair loop and
   `recordAgentTurn` remain until `scripts/god/funnels.test.mjs` is updated in a human PR.
-- ⏳ `InsightsPane.jsx`, `DiagramCanvas.jsx`, `infographicLangChainAgent.js`,
-  `RadialActionMenu.jsx`.
+- ✅ **`infographicLangChainAgent.js` (user-content slice):** intent/analysis user
+  message builders and assistant DSL recovery →
+  `apps/server/src/agents/infographicUserContentPrompts.js`. Hub **~846 → ~734 LOC**;
+  `invokeWithRepair` and service factory remain in the hub.
+- ⏳ `InsightsPane.jsx`, `DiagramCanvas.jsx`, `RadialActionMenu.jsx`.
   Same pattern: extract helpers first, then per-feature modules.
 - ✅ **`copilot.ts` (diagram REST slice):** blocking intent/transform/analyze/style
   and client state sync → `apps/server/src/routes/copilotDiagramHandlers.ts`;
