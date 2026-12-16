@@ -540,12 +540,29 @@
         "sufficient": false,
         "probeTurns": 24
       }
+    },
+    {
+      "runId": "49768434719",
+      "startedAt": "2026-12-16T09:56:46.183Z",
+      "endedAt": "2026-12-16T09:56:46.183Z",
+      "verdict": "noop",
+      "tier": "propose",
+      "usd": 0.020177,
+      "gateReason": "insufficient",
+      "digest": {
+        "agentTurns": 0,
+        "uxSignals": 0,
+        "sessions": 0,
+        "findings": 0,
+        "sufficient": false,
+        "probeTurns": 36
+      }
     }
   ],
   "totals": {
-    "ticks": 32,
+    "ticks": 33,
     "acts": 0,
-    "monthSpendUsd": 0.039559,
+    "monthSpendUsd": 0.059736,
     "lastActAt": null,
     "unproductiveActs": 0,
     "unproductiveUsd": 0
