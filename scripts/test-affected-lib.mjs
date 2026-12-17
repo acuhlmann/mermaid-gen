@@ -402,7 +402,7 @@ export const BLAST_RADIUS_RULES = [
     // Heuristic gate, sanitizer header allowlist, and syntax rule packs are three hand-maintained
     // lists that must agree for every gated diagram type — see docs/agent-blast-radius.md.
     match:
-      /packages\/shared\/src\/mermaidSanitizer\.ts|apps\/server\/src\/agents\/mermaidReliabilitySkill\.js|apps\/server\/src\/prompts\/mermaidSyntaxGuard\.js|scripts\/verify-mermaid-type-registries\.mjs/,
+      /packages\/shared\/src\/mermaidSanitizer\.ts|apps\/server\/src\/agents\/mermaidReliabilitySkill\.js|apps\/server\/src\/agents\/inferDiagramType\.ts|apps\/server\/src\/prompts\/mermaidSyntaxGuard\.js|scripts\/verify-mermaid-type-registries\.mjs/,
     tests: ['scripts/verify-mermaid-type-registries.test.mjs']
   },
   {

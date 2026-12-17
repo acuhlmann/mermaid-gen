@@ -8,10 +8,12 @@
  *   - KNOWN_DIAGRAM_PREFIXES in packages/shared/src/mermaidSanitizer.ts
  *   - DIAGRAM_PREFIX_PATTERN in apps/server/src/agents/mermaidReliabilitySkill.js
  *   - RULE_PACK_TYPES (keys of RULE_PACKS) in apps/server/src/prompts/mermaidSyntaxGuard.js
+ *   - CANONICAL_TYPES values in apps/server/src/agents/inferDiagramType.ts
  *
  * inferDiagramType.test.js already guards RULE_PACK_TYPES ↔ inferDiagramType; this
  * closes the prefix-list ↔ heuristic-gate coupling that type additions otherwise
- * forget silently.
+ * forget silently, and the sanitizer ↔ inference canonical-type coupling that
+ * otherwise leaves requirementDiagram-style gaps invisible until production.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -22,6 +24,7 @@ import { RULE_PACK_TYPES } from '../apps/server/src/prompts/mermaidSyntaxGuard.j
 export const MERMAID_SANITIZER_FILE = 'packages/shared/src/mermaidSanitizer.ts';
 export const MERMAID_RELIABILITY_SKILL_FILE = 'apps/server/src/agents/mermaidReliabilitySkill.js';
 export const MERMAID_SYNTAX_GUARD_FILE = 'apps/server/src/prompts/mermaidSyntaxGuard.js';
+export const INFER_DIAGRAM_TYPE_FILE = 'apps/server/src/agents/inferDiagramType.ts';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -50,6 +53,19 @@ export function parseDiagramPrefixPatternAlternates(source) {
 }
 
 /**
+ * @param {string} source
+ * @returns {string[]}
+ */
+export function parseCanonicalTypeValues(source) {
+  const match = source.match(/CANONICAL_TYPES[^=]+=\s*\{([\s\S]*?)\n\};/);
+  if (!match) {
+    throw new Error('verify-mermaid-type-registries: CANONICAL_TYPES block not found');
+  }
+  const values = [...match[1].matchAll(/:\s*'([^']+)'/g)].map((m) => m[1]);
+  return [...new Set(values)].sort();
+}
+
+/**
  * @param {string[]} a
  * @param {string[]} b
  */
@@ -62,11 +78,11 @@ function symmetricDiff(a, b) {
 }
 
 /**
- * @param {{ knownPrefixes: string[], patternAlternates: string[], rulePackTypes: string[] }} input
+ * @param {{ knownPrefixes: string[], patternAlternates: string[], rulePackTypes: string[], canonicalValues: string[] }} input
  * @returns {{ ok: boolean, errors: string[] }}
  */
 export function compareMermaidTypeRegistries(input) {
-  const { knownPrefixes, patternAlternates, rulePackTypes } = input;
+  const { knownPrefixes, patternAlternates, rulePackTypes, canonicalValues } = input;
   /** @type {string[]} */
   const errors = [];
 
@@ -98,6 +114,21 @@ export function compareMermaidTypeRegistries(input) {
     );
   }
 
+  const canonicalSet = new Set(canonicalValues);
+  const canonicalMissingKnown = canonicalValues.filter((type) => !knownSet.has(type)).sort();
+  if (canonicalMissingKnown.length) {
+    errors.push(
+      `CANONICAL_TYPES values missing from KNOWN_DIAGRAM_PREFIXES: ${canonicalMissingKnown.join(', ')}`
+    );
+  }
+
+  const ruleMissingCanonical = rulePackTypes.filter((type) => !canonicalSet.has(type)).sort();
+  if (ruleMissingCanonical.length) {
+    errors.push(
+      `RULE_PACK_TYPES missing from CANONICAL_TYPES values: ${ruleMissingCanonical.join(', ')}`
+    );
+  }
+
   return { ok: errors.length === 0, errors };
 }
 
@@ -108,12 +139,15 @@ export function compareMermaidTypeRegistries(input) {
 export function verifyMermaidTypeRegistries(root, rulePackTypes) {
   const sanitizerSource = fs.readFileSync(path.join(root, MERMAID_SANITIZER_FILE), 'utf8');
   const skillSource = fs.readFileSync(path.join(root, MERMAID_RELIABILITY_SKILL_FILE), 'utf8');
+  const inferSource = fs.readFileSync(path.join(root, INFER_DIAGRAM_TYPE_FILE), 'utf8');
   const knownPrefixes = parseKnownDiagramPrefixes(sanitizerSource);
   const patternAlternates = parseDiagramPrefixPatternAlternates(skillSource);
+  const canonicalValues = parseCanonicalTypeValues(inferSource);
   return compareMermaidTypeRegistries({
     knownPrefixes,
     patternAlternates,
-    rulePackTypes
+    rulePackTypes,
+    canonicalValues
   });
 }
 
