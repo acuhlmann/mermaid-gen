@@ -106,7 +106,9 @@ have silent failure modes, so the sensor in
 [`scripts/verify-mermaid-pins.mjs`](../scripts/verify-mermaid-pins.mjs) checks the version coupling
 mechanically; the three gate-level prefix lists below are compared by
 [`scripts/verify-mermaid-type-registries.mjs`](../scripts/verify-mermaid-type-registries.mjs)
-(`node scripts/verify-mermaid-type-registries.mjs`); the remaining registries are still manual.
+(`node scripts/verify-mermaid-type-registries.mjs`) — now also compares `CANONICAL_TYPES` values in
+[`inferDiagramType.ts`](../apps/server/src/agents/inferDiagramType.ts) to the prefix lists and
+`RULE_PACK_TYPES`; the remaining registries are still manual.
 
 | Layer                 | Location                                                                                                                                                                                                                                                                                                      |
 | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
