@@ -83,6 +83,43 @@ export function stripOptionalOuterFencedBlock(text) {
   return t;
 }
 
+function isAiAssistantMessageType(type) {
+  return type === 'ai' || type === 'assistant';
+}
+
+/**
+ * @param {string[]} lines
+ * @returns {number}
+ */
+function findInfographicHeaderLineIndex(lines) {
+  for (let j = 0; j < lines.length; j += 1) {
+    if (/^\s*infographic\s+[\w-]+\s*$/.test(lines[j])) return j;
+  }
+  return -1;
+}
+
+function aiMessageRole(m) {
+  return m?.type ?? m?.role ?? m?.kwargs?.role ?? '';
+}
+
+function aiMessageText(m) {
+  return extractTextContent(m?.content ?? m?.kwargs?.content ?? '');
+}
+
+/**
+ * @param {unknown} m
+ * @returns {string | null}
+ */
+function extractInfographicDslFromAiMessage(m) {
+  if (!isAiAssistantMessageType(aiMessageRole(m))) return null;
+  const raw = aiMessageText(m);
+  if (!raw?.trim()) return null;
+  const lines = stripOptionalOuterFencedBlock(raw).split('\n');
+  const start = findInfographicHeaderLineIndex(lines);
+  if (start === -1) return null;
+  return lines.slice(start).join('\n').trim();
+}
+
 /**
  * Some chat models emit valid AntV Infographic DSL in the assistant message instead of
  * calling apply_infographic_patch. When tool_calls are empty, recover by validating/applying
@@ -94,22 +131,8 @@ export function stripOptionalOuterFencedBlock(text) {
 export function extractInfographicDslFromAssistantResult(result) {
   const messages = result?.messages ?? [];
   for (let i = messages.length - 1; i >= 0; i -= 1) {
-    const m = messages[i];
-    const type = m?.type ?? m?.role ?? m?.kwargs?.role ?? '';
-    if (type !== 'ai' && type !== 'assistant') continue;
-    const raw = extractTextContent(m?.content ?? m?.kwargs?.content ?? '');
-    if (!raw?.trim()) continue;
-    const cleaned = stripOptionalOuterFencedBlock(raw);
-    const lines = cleaned.split('\n');
-    let start = -1;
-    for (let j = 0; j < lines.length; j += 1) {
-      if (/^\s*infographic\s+[\w-]+\s*$/.test(lines[j])) {
-        start = j;
-        break;
-      }
-    }
-    if (start === -1) continue;
-    return lines.slice(start).join('\n').trim();
+    const dsl = extractInfographicDslFromAiMessage(messages[i]);
+    if (dsl) return dsl;
   }
   return null;
 }
