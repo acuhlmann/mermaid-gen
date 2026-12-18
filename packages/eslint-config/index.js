@@ -249,6 +249,15 @@ export function baseConfig({ env = 'node', tighten = false, workspaceDir = '.' }
       rules: {
         'no-empty': 'error'
       }
+    },
+    // ADR-0007: promoted 2026-12-18 (improve, lint severity promotion). Quiet-period
+    // evidence: `git log --since="2 weeks ago" -S'use-isnan' -- '**/*.{js,jsx,ts,tsx}'`
+    // returned empty; ESLint programmatic lint across web/shared/server reported zero use-isnan warnings.
+    {
+      files: ['**/*.{js,jsx,mjs,cjs,ts,tsx}'],
+      rules: {
+        'use-isnan': 'error'
+      }
     }
   ];
 }
