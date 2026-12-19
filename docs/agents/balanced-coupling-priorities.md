@@ -2,7 +2,7 @@
 
 Where **archislop** should invest modularity work, ranked with Vlad Khononov's [Balanced Coupling Model](https://coupling.dev). This is the repo-specific companion to [`modularity.md`](modularity.md) (how to run a review) and the static sensors in [`sensors.md`](sensors.md).
 
-**Last reviewed:** 2026-12-16
+**Last reviewed:** 2026-12-19
 
 ## How to use this doc
 
@@ -216,7 +216,7 @@ Tracked against the priority list above. Update this section when you land coupl
 | **P1.3** `diagramStore` streaming extraction     | Done (slice 3) | `diagramStoreHttp.js` (shared fetch/timeouts) + `diagramStoreStreaming.js` (`streamDiagramAgent`); `diagramStore.js` re-exports                   |
 | **P1.2** Office dual-renderer discipline         | Ongoing        | ADR-0011 + gotchas in `AGENTS.md` / `CLAUDE.md` — no new parallel stores                                                                          |
 | **P2.4** Agent ladder convergence                | Partial        | `invokePatchAgentWithRepair` for 4/6 slots; Mermaid/Infographic bespoke                                                                           |
-| **P2.5** Monolith splits                         | Partial        | See [ADR-0005](../decisions/0005-monolith-splits.md)                                                                                              |
+| **P2.5** Monolith splits                         | Partial        | See [ADR-0005](../decisions/0005-monolith-splits.md); recent: `mermaidRepairPrompts.js`, `infographicUserContentPrompts.js`, `mcpServerBuild.js`  |
 
 ---
 
@@ -256,7 +256,7 @@ Keep `diagramStore.js` as a thin re-export barrel until call sites are updated. 
 
 ### Monoliths (P2.5)
 
-Continue ADR-0005 pattern: `mcpServer.js` → `register{Tool}.js`; `InsightsPane.jsx` → `features/insights/*`; `copilot.ts` → route modules by concern.
+Continue ADR-0005 pattern: `mcpServerBuild.js` + `register{Tool}.js` (barrel `mcpServer.js`); agent hubs → sibling prompt modules (`mermaidRepairPrompts.js`, `infographicUserContentPrompts.js`, …); `InsightsPane.jsx` → `features/insights/*`; `copilot.ts` → route modules by concern.
 
 ### Verification after coupling edits
 
