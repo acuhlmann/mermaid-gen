@@ -17,6 +17,33 @@ test('template whitelist is populated from @antv/infographic at load time', () =
   assert.ok(INFOGRAPHIC_TEMPLATE_WHITELIST.includes('compare-swot'));
 });
 
+test('getInfographicRulePack resolves a whitelisted template for every major family', () => {
+  const samples = [
+    ['list', /For `list-\*`/, (name) => name.startsWith('list-')],
+    ['sequence', /sequence-/, (name) => name.startsWith('sequence-')],
+    ['compare', /compare-/, (name) => name.startsWith('compare-')],
+    ['chart', /chart-/, (name) => name.startsWith('chart-')],
+    ['hierarchy', /hierarchy/, (name) => name.startsWith('hierarchy-')],
+    ['relation', /relation-/, (name) => name.startsWith('relation-')]
+  ];
+  assert.ok(
+    INFOGRAPHIC_TEMPLATE_WHITELIST.length > 0,
+    'INFOGRAPHIC_TEMPLATE_WHITELIST must not be empty — the sweep below would pass while examining nothing'
+  );
+  assert.equal(samples.length, 6);
+  for (const [family, marker, matches] of samples) {
+    const template = INFOGRAPHIC_TEMPLATE_WHITELIST.find(matches);
+    assert.ok(template, `expected a whitelisted template for ${family}`);
+    const pack = getInfographicRulePack(template);
+    assert.match(pack, marker, `${template} rule pack`);
+    assert.notEqual(
+      pack,
+      getInfographicRulePack('totallybogus-nope'),
+      `${template} should not be the COMMON-only fallback`
+    );
+  }
+});
+
 test('system prompt advertises one concrete template from each major family', () => {
   const families = ['list-', 'sequence-', 'compare-', 'chart-', 'hierarchy-', 'relation-'];
   assert.equal(families.length, 6);

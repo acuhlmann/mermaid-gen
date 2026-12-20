@@ -185,6 +185,10 @@ describe('office locale bundles', () => {
       expect(localized.OFFICE_EMAIL_TEMPLATES[index].subject).not.toBe(template.subject);
       expect(localized.OFFICE_EMAIL_TEMPLATES[index].body).not.toBe(template.body);
     }
+    expect(
+      Object.keys(en.OFFICE_MEETING_COPY).length,
+      'OFFICE_MEETING_COPY must not be empty — the sweep below would pass while examining nothing'
+    ).toBeGreaterThan(0);
     for (const key of Object.keys(en.OFFICE_MEETING_COPY)) {
       expect(localized.OFFICE_MEETING_COPY[key], `${locale} ${key}`).toBeTruthy();
       expect(localized.OFFICE_MEETING_COPY[key]).not.toBe(en.OFFICE_MEETING_COPY[key]);
@@ -214,6 +218,10 @@ describe('office locale bundles', () => {
     expect(localized.OFFICE_WELCOME_EMAIL.subject).not.toBe(en.OFFICE_WELCOME_EMAIL.subject);
     expect(localized.OFFICE_WELCOME_EMAIL.body).not.toBe(en.OFFICE_WELCOME_EMAIL.body);
     expect(localized.OFFICE_WELCOME_IM.body).not.toBe(en.OFFICE_WELCOME_IM.body);
+    expect(
+      Object.keys(en.OFFICE_COLLEAGUES).length,
+      'OFFICE_COLLEAGUES must not be empty — the sweep below would pass while examining nothing'
+    ).toBeGreaterThan(0);
     for (const id of Object.keys(en.OFFICE_COLLEAGUES)) {
       expect(localized.OFFICE_COLLEAGUES[id].blurb, `${locale} ${id} blurb`).toBeTruthy();
       expect(localized.OFFICE_COLLEAGUES[id].blurb).not.toBe(en.OFFICE_COLLEAGUES[id].blurb);

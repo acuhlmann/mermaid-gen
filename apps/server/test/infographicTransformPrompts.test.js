@@ -38,3 +38,27 @@ test('buildInfographicTransformUserContent includes advisor prompt', () => {
   assert.match(body, /Stakeholder suggestion/);
   assert.match(body, /Acquire/);
 });
+
+test('every transform persona ships non-trivial instructions', () => {
+  const modes = Object.keys(INFOGRAPHIC_TRANSFORM_INSTRUCTIONS);
+  assert.ok(
+    modes.length > 0,
+    'INFOGRAPHIC_TRANSFORM_INSTRUCTIONS must not be empty — the sweep below would pass while examining nothing'
+  );
+  for (const mode of modes) {
+    const text = INFOGRAPHIC_TRANSFORM_INSTRUCTIONS[mode];
+    assert.ok(typeof text === 'string' && text.length > 120, `${mode} instructions`);
+    assert.match(text, /Transform mode:/i, `${mode} persona banner`);
+  }
+});
+
+test('buildInfographicTransformUserContent embeds the active persona for every mode', () => {
+  const modes = Object.keys(INFOGRAPHIC_TRANSFORM_INSTRUCTIONS);
+  assert.ok(modes.length > 0, 'transform modes must not be empty');
+  for (const mode of modes) {
+    const body = buildInfographicTransformUserContent({ mode, currentDsl: DSL });
+    assert.match(body, /Transform mode:/i, `${mode} banner in user content`);
+    assert.match(body, /Current committed infographic DSL/);
+    assert.match(body, /list-row-simple-horizontal-arrow/);
+  }
+});

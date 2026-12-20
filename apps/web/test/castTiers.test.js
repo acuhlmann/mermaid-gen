@@ -104,6 +104,10 @@ describe('cast tiers', () => {
   });
 
   it('routes senior voices only through the senior email bank', () => {
+    expect(
+      SENIOR_EMAIL_TEMPLATES.length,
+      'SENIOR_EMAIL_TEMPLATES must not be empty — the sweep below would pass while examining nothing'
+    ).toBeGreaterThan(0);
     for (const template of SENIOR_EMAIL_TEMPLATES) {
       expect(tierOf(template.colleagueId), `${template.id} sender`).toBe('senior');
     }
