@@ -58,7 +58,7 @@ Agents often have **`gcloud`** and **`gh`** available. Use them to inspect real 
 
 - Server entrypoint: `apps/server/src/index.js` (mounts `/api/copilotkit`, `/mcp`, CopilotKit handler)
 - Copilot + collaboration routes: `apps/server/src/routes/copilot.ts` (intent/transform/analyze, invite, session-events, handshakes, proposals)
-- MCP server + tools: `apps/server/src/mcp/mcpServer.js`; MCP App HTML: `apps/server/src/mcp/apps/`
+- MCP server + tools: `apps/server/src/mcp/mcpServer.js` (barrel), `mcpServerBuild.js`, `mcpStreamableHttpHandler.js`; MCP App HTML: `apps/server/src/mcp/apps/`
 - Mermaid validation helper: `apps/server/src/tools/mermaidDiffTool.js`
 - Shared exports/schemas: `packages/shared/src/`
 - Web app entry/UI: `apps/web/src/`
