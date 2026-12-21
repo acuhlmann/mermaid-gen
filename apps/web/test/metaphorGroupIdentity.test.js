@@ -103,6 +103,10 @@ describe('tintByGroup', () => {
   });
 
   it('separates groups on every theme, not just the one it was tuned on', () => {
+    expect(
+      Object.keys(METAPHOR_THEME_PRESETS).length,
+      'METAPHOR_THEME_PRESETS must not be empty — the sweep below would pass while examining nothing'
+    ).toBeGreaterThan(0);
     for (const [name, theme] of Object.entries(METAPHOR_THEME_PRESETS)) {
       const first = tintByGroup(theme.buildingColor, 0, GROUP_TINT_BODY);
       const second = tintByGroup(theme.buildingColor, 1, GROUP_TINT_BODY);

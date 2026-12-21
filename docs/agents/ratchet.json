@@ -117,9 +117,9 @@
         "reason": "2026-12-16: 477→478 — infographicUserContentPrompts.test.js (improve coupling split)."
       },
       "cases": {
-        "budget": 5671,
+        "budget": 5676,
         "initial": 3675,
-        "reason": "2026-12-20: 5668→5671 — improve test-hardening slice (infographic transform/syntax guards, locale/cast sweeps)."
+        "reason": "2026-12-21: 5671→5676 — improve test hardening (infographicUserContentPrompts intent personas, metaphorGroupIdentity theme sweep guard)."
       }
     }
   }
