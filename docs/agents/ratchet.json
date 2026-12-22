@@ -100,9 +100,9 @@
     },
     "strictIslandFiles": {
       "apps/web/tsconfig.strict.json": {
-        "budget": 50,
+        "budget": 52,
         "initial": 15,
-        "reason": "2026-12-15: 48→50 — insightRetryDescriptor.ts and taskbarPopoverStyle.ts from improve TS-leaves slice."
+        "reason": "2026-12-22: 50→52 — mermaidRenderErrors.ts and formatTechnicalActionDetail.ts from improve TS-leaves slice."
       },
       "apps/server/tsconfig.strict.json": {
         "budget": 33,

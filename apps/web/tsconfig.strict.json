@@ -57,6 +57,8 @@
     "src/utils/radialMenuLayout.ts",
     "src/utils/insightRetryDescriptor.ts",
     "src/utils/taskbarPopoverStyle.ts",
+    "src/utils/mermaidRenderErrors.ts",
+    "src/utils/formatTechnicalActionDetail.ts",
     "src/utils/thinkingProseEnrich.tsx",
     "src/state/diagramWireTypes.ts",
     "src/state/diagramSession.ts",
