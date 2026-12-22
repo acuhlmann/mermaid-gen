@@ -1,24 +1,20 @@
 /** Display-only patch stats for the insights tool trace (no accepted/error discriminator). */
-/** @typedef {{
- *   durationMs?: number,
- *   revisionId?: number,
- *   reason?: string,
- *   validator?: string,
- *   sanitizerApplied?: string[],
- *   linesAdded?: number,
- *   linesRemoved?: number,
- *   nodesAdded?: number,
- *   nodesRemoved?: number,
- *   edgesAdded?: number,
- *   edgesRemoved?: number
- * }} PatchApplyDisplayStats */
+export type PatchApplyDisplayStats = {
+  durationMs?: number;
+  revisionId?: number;
+  reason?: string;
+  validator?: string;
+  sanitizerApplied?: string[];
+  linesAdded?: number;
+  linesRemoved?: number;
+  nodesAdded?: number;
+  nodesRemoved?: number;
+  edgesAdded?: number;
+  edgesRemoved?: number;
+};
 
-/**
- * @param {number | undefined | null} ms
- * @returns {string}
- */
-export function formatActionDurationMs(ms) {
-  if (!Number.isFinite(ms) || ms < 0) return '';
+export function formatActionDurationMs(ms: number | undefined | null): string {
+  if (!Number.isFinite(ms) || ms === null || ms === undefined || ms < 0) return '';
   if (ms < 1000) return `${Math.round(ms)}ms`;
   const seconds = ms / 1000;
   return seconds < 10 ? `${seconds.toFixed(1)}s` : `${Math.round(seconds)}s`;
@@ -26,14 +22,12 @@ export function formatActionDurationMs(ms) {
 
 /**
  * Coerce loosely-typed patch stats (insight entry storage) into display fields.
- *
- * @param {unknown} stats
- * @param {number | undefined} durationMs
- * @returns {PatchApplyDisplayStats}
  */
-export function coercePatchApplyDisplayStats(stats, durationMs) {
-  const source =
-    stats && typeof stats === 'object' ? /** @type {Record<string, unknown>} */ (stats) : {};
+export function coercePatchApplyDisplayStats(
+  stats: unknown,
+  durationMs?: number
+): PatchApplyDisplayStats {
+  const source = stats && typeof stats === 'object' ? (stats as Record<string, unknown>) : {};
   return {
     ...(Number.isFinite(durationMs) ? { durationMs } : {}),
     ...(typeof source.revisionId === 'number' ? { revisionId: source.revisionId } : {}),
@@ -41,7 +35,9 @@ export function coercePatchApplyDisplayStats(stats, durationMs) {
     ...(typeof source.validator === 'string' ? { validator: source.validator } : {}),
     ...(Array.isArray(source.sanitizerApplied)
       ? {
-          sanitizerApplied: source.sanitizerApplied.filter((item) => typeof item === 'string')
+          sanitizerApplied: source.sanitizerApplied.filter(
+            (item): item is string => typeof item === 'string'
+          )
         }
       : {}),
     ...(typeof source.linesAdded === 'number' ? { linesAdded: source.linesAdded } : {}),
@@ -53,14 +49,9 @@ export function coercePatchApplyDisplayStats(stats, durationMs) {
   };
 }
 
-/**
- * Human-readable patch outcome for the insights tool trace.
- *
- * @param {PatchApplyDisplayStats} [stats]
- * @returns {string}
- */
-export function formatPatchApplyDetail(stats = {}) {
-  const parts = [];
+/** Human-readable patch outcome for the insights tool trace. */
+export function formatPatchApplyDetail(stats: PatchApplyDisplayStats = {}): string {
+  const parts: string[] = [];
   const duration = formatActionDurationMs(stats.durationMs);
   if (duration) parts.push(duration);
 
@@ -70,7 +61,7 @@ export function formatPatchApplyDetail(stats = {}) {
     parts.push(`+${linesAdded}/−${linesRemoved} lines`);
   }
 
-  const graphParts = [];
+  const graphParts: string[] = [];
   const nodesAdded = Number(stats.nodesAdded) || 0;
   const nodesRemoved = Number(stats.nodesRemoved) || 0;
   const edgesAdded = Number(stats.edgesAdded) || 0;

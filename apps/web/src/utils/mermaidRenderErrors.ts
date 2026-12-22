@@ -1,18 +1,15 @@
 /**
  * Detect Vite dev-server dependency staleness (504 Outdated Optimize Dep) and other
  * browser/module-loader failures that are not Mermaid syntax problems.
- *
- * @param {unknown} error
- * @returns {boolean}
  */
-export function isMermaidInfrastructureError(error) {
+export function isMermaidInfrastructureError(error: unknown): boolean {
   const message =
     typeof error === 'string'
       ? error
       : error instanceof Error
         ? error.message
         : typeof error === 'object' && error && 'message' in error
-          ? String(error.message)
+          ? String((error as { message: unknown }).message)
           : '';
   if (!message) return false;
   return (
@@ -29,10 +26,8 @@ const VITE_RELOAD_SESSION_KEY = 'archislop:mermaid-vite-reload';
 /**
  * In Vite dev, a stale optimized-dep cache requires a full page reload. Returns true when
  * a reload was scheduled (render should abort quietly).
- *
- * @returns {boolean}
  */
-export function reloadOnceForStaleViteMermaidDeps() {
+export function reloadOnceForStaleViteMermaidDeps(): boolean {
   if (!import.meta.env.DEV || typeof window === 'undefined') return false;
   try {
     if (sessionStorage.getItem(VITE_RELOAD_SESSION_KEY)) return false;
