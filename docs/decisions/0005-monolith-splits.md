@@ -114,6 +114,10 @@ they need access to outer-closure state.
   were already in `mermaidAnalysisPrompts.js`; repair/mutation prompt builders →
   `mermaidRepairPrompts.js`. Hub **~1 156 → ~1 052 LOC**; invoke/repair loop and
   `recordAgentTurn` remain until `scripts/god/funnels.test.mjs` is updated in a human PR.
+- ✅ **`mermaidLangChainAgent.js` (user-content slice):** diagram context messages,
+  invoke-failure formatting, and assistant prose recovery →
+  `apps/server/src/agents/mermaidUserContentPrompts.js`. Hub **~1 050 → ~966 LOC**;
+  `invokeWithRepair` and service factory remain in the hub.
 - ✅ **`infographicLangChainAgent.js` (user-content slice):** intent/analysis user
   message builders and assistant DSL recovery →
   `apps/server/src/agents/infographicUserContentPrompts.js`. Hub **~846 → ~734 LOC**;
