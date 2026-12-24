@@ -86,6 +86,24 @@ test('detectWireCoChangeRisks flags formsA2uiTool without test', () => {
   assert.ok(risks.some((r) => r.id === 'forms-tool-without-test'));
 });
 
+test('detectWireCoChangeRisks flags mermaidUserContentPrompts without test', () => {
+  const risks = detectWireCoChangeRisks(['apps/server/src/agents/mermaidUserContentPrompts.js']);
+  assert.ok(risks.some((r) => r.id === 'mermaid-user-content-prompts-without-test'));
+});
+
+test('detectWireCoChangeRisks passes mermaidUserContentPrompts with its test', () => {
+  const risks = detectWireCoChangeRisks([
+    'apps/server/src/agents/mermaidUserContentPrompts.js',
+    'apps/server/test/mermaidUserContentPrompts.test.js'
+  ]);
+  assert.equal(risks.filter((r) => r.id === 'mermaid-user-content-prompts-without-test').length, 0);
+});
+
+test('detectWireCoChangeRisks flags mermaidRepairPrompts without test', () => {
+  const risks = detectWireCoChangeRisks(['apps/server/src/agents/mermaidRepairPrompts.js']);
+  assert.ok(risks.some((r) => r.id === 'mermaid-repair-prompts-without-test'));
+});
+
 test('detectWireCoChangeRisks flags sessionEventBus without client', () => {
   const risks = detectWireCoChangeRisks([
     'apps/server/src/state/sessionEventBus.ts',

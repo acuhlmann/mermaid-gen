@@ -105,7 +105,7 @@ describe('LINK_EDITABLE_METAPHORS against the live adapters', () => {
     // not "this kind is editable" but "for THIS document, the gate says what the
     // adapter says". A static list can only pass this by excluding composite.
     for (const kind of ALL_KINDS) {
-      for (const { source, canLink, gate } of pairsFor(kind)) {
+      for (const { canLink, gate } of pairsFor(kind)) {
         expect(gate, `gate disagrees with adapter.canLink for ${kind}`).toBe(canLink);
       }
     }

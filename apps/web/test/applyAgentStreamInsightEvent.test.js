@@ -192,7 +192,6 @@ describe('applyAgentStreamInsightEvent model_call', () => {
 
   it('passes stream accumulator cost to completion delight even when insight state is stale', () => {
     const triggerCompletionDelight = vi.fn();
-    let entry = { technicalActions: [], planBeats: [], estimatedCostUsd: 0 };
     const patchInsightEntry = vi.fn(() => {
       // Simulate React setState: model_call_end patch is not visible to the final handler yet.
     });

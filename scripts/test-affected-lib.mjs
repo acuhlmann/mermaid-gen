@@ -230,6 +230,15 @@ export const BLAST_RADIUS_RULES = [
     tests: ['apps/server/test/diagramAgentDispatcher.test.js']
   },
   {
+    match:
+      /apps\/server\/src\/agents\/(mermaidUserContentPrompts|mermaidRepairPrompts|infographicUserContentPrompts)\.js/,
+    tests: [
+      'apps/server/test/mermaidUserContentPrompts.test.js',
+      'apps/server/test/mermaidRepairPrompts.test.js',
+      'apps/server/test/infographicUserContentPrompts.test.js'
+    ]
+  },
+  {
     match: /apps\/server\/src\/state\/sessionEventBus/,
     tests: ['apps/server/test/sessionEventBus.test.js', 'apps/web/test/sessionEventsClient.test.js']
   },
