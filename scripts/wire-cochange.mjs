@@ -166,6 +166,35 @@ export function detectWireCoChangeRisks(files) {
     }
   }
 
+  /** ADR-0005 LangChain prompt extractions — same co-change bar as DslTool modules. */
+  const agentPromptSplits = [
+    [
+      'mermaid-user-content-prompts-without-test',
+      'apps/server/src/agents/mermaidUserContentPrompts.js',
+      'apps/server/test/mermaidUserContentPrompts.test.js'
+    ],
+    [
+      'mermaid-repair-prompts-without-test',
+      'apps/server/src/agents/mermaidRepairPrompts.js',
+      'apps/server/test/mermaidRepairPrompts.test.js'
+    ],
+    [
+      'infographic-user-content-prompts-without-test',
+      'apps/server/src/agents/infographicUserContentPrompts.js',
+      'apps/server/test/infographicUserContentPrompts.test.js'
+    ]
+  ];
+  for (const [id, producer, testFile] of agentPromptSplits) {
+    if (has(producer) && !has(testFile)) {
+      risks.push({
+        id,
+        trigger: producer,
+        missing: [testFile],
+        guidance: `${producer} changed without ${testFile} in the same diff. Extend the prompt-drift regression suite (see sibling *UserContentPrompts.test.js / mermaidRepairPrompts.test.js). Run: npm run test -w apps/server`
+      });
+    }
+  }
+
   return risks;
 }
 

@@ -90,6 +90,18 @@ Run: `npm run check:fast` when only shared changed; `npm run check` otherwise.
 | Tests             | [`apps/server/test/mcpServer.test.js`](../apps/server/test/mcpServer.test.js)                                                                                                                                                       |
 | Docs              | [`docs/guide/external-agents.md`](../docs/guide/external-agents.md)                                                                                                                                                                 |
 
+## LangChain agent prompt splits (ADR-0005)
+
+Extracted prompt builders must ship prompt-drift regressions in the same diff — same bar as `*DslTool` modules.
+
+| Module           | Tests                                                                                                                                                                                                   |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Mermaid user DSL | [`mermaidUserContentPrompts.js`](../apps/server/src/agents/mermaidUserContentPrompts.js) → [`mermaidUserContentPrompts.test.js`](../apps/server/test/mermaidUserContentPrompts.test.js)                 |
+| Mermaid repair   | [`mermaidRepairPrompts.js`](../apps/server/src/agents/mermaidRepairPrompts.js) → [`mermaidRepairPrompts.test.js`](../apps/server/test/mermaidRepairPrompts.test.js)                                     |
+| Infographic user | [`infographicUserContentPrompts.js`](../apps/server/src/agents/infographicUserContentPrompts.js) → [`infographicUserContentPrompts.test.js`](../apps/server/test/infographicUserContentPrompts.test.js) |
+
+`check:affected` warns via [`scripts/wire-cochange.mjs`](../scripts/wire-cochange.mjs); `test:affected` always reaches the three suites when any of the producers change.
+
 ## Mermaid validation / sanitizer
 
 | Layer            | Location                                                                                                                |

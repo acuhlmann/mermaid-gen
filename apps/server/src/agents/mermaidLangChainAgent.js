@@ -126,14 +126,10 @@ const INTENT_PROFILE_DEFAULTS = {
 };
 
 import {
-  TRANSFORM_MODEL_LIMITS,
-  RUSS_TRANSFORM_MAX_TOKENS,
   isTransformMode,
   buildFocusScopeInstructions,
   buildAnalyzeFocusInstructions,
   clampRussDepth,
-  russTransformModelOptions,
-  transformModeModelOptions,
   buildTransformUserContent,
   buildAdvisorSuggestionBlock,
   ANALYSIS_SYSTEM_PROMPT,
@@ -711,7 +707,6 @@ export function createMermaidLangChainAgent({
   }
 
   const getAnalysisModel = cache.getAnalysisModel;
-  const chatModelFor = cache.chatModelFor;
   const resolveModelLabel = cache.resolveModelLabel;
 
   async function invokeMutation(agent, userMessages, opts, emit) {

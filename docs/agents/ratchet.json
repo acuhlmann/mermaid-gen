@@ -35,9 +35,9 @@
         "reason": "2026-12-02: hub composition moved here from mcpServer.js (309→157) after transport split to mcpStreamableHttpHandler.js; mcpServer.js is a 2-line barrel."
       },
       "apps/server/src/agents/mermaidLangChainAgent.js": {
-        "budget": 966,
+        "budget": 961,
         "initial": 1159,
-        "reason": "2026-12-23: 1050→966 — user-content helpers extracted to mermaidUserContentPrompts.js (ADR-0005; same series as infographicUserContentPrompts.js). Invoke loop stays until scripts/god funnel table can move recordAgentTurn in a human PR."
+        "reason": "2026-12-24: 966→961 — removed duplicate mermaidAnalysisPrompts imports left re-export-only after 2026-12-23 user-content split."
       },
       "apps/server/src/agents/infographicLangChainAgent.js": {
         "budget": 734,
@@ -88,9 +88,9 @@
         "reason": "2026-11-15: 120→125 — upstream merges on main since 2026-11-12 (#928 CI/Playwright, #693 classDef sanitizer); not introduced by this test-hardening diff."
       },
       "apps/server": {
-        "budget": 242,
+        "budget": 238,
         "initial": 229,
-        "reason": "2026-12-02: 241→242 — one upstream warning on main since 2026-12-01; not introduced by this mcp split."
+        "reason": "2026-12-24: 243→238 — removed duplicate re-export-only imports and dead cache binding left after 2026-12-23 user-content split (improve sensor-gaps slice)."
       },
       "apps/web": {
         "budget": 852,
@@ -117,9 +117,9 @@
         "reason": "2026-12-23: 478→479 — mermaidUserContentPrompts.test.js (improve coupling split)."
       },
       "cases": {
-        "budget": 5680,
+        "budget": 5683,
         "initial": 3675,
-        "reason": "2026-12-23: 5676→5680 — mermaidUserContentPrompts.test.js (four cases)."
+        "reason": "2026-12-24: 5680→5683 — wire-cochange.test.mjs regressions for LangChain prompt-split co-change."
       }
     }
   }
