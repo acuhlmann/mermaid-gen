@@ -1135,10 +1135,27 @@
         "sufficient": false,
         "probeTurns": 59
       }
+    },
+    {
+      "runId": "51686762692",
+      "startedAt": "2026-12-24T23:34:24.373Z",
+      "endedAt": "2026-12-24T23:34:24.373Z",
+      "verdict": "noop",
+      "tier": "propose",
+      "usd": 0,
+      "gateReason": "gate",
+      "digest": {
+        "agentTurns": 0,
+        "uxSignals": 0,
+        "sessions": 0,
+        "findings": 0,
+        "sufficient": false,
+        "probeTurns": 59
+      }
     }
   ],
   "totals": {
-    "ticks": 67,
+    "ticks": 68,
     "acts": 0,
     "monthSpendUsd": 0.165029,
     "lastActAt": null,
