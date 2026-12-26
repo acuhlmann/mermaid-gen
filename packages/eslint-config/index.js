@@ -258,6 +258,15 @@ export function baseConfig({ env = 'node', tighten = false, workspaceDir = '.' }
       rules: {
         'use-isnan': 'error'
       }
+    },
+    // ADR-0007: promoted 2026-12-25 (improve, lint severity promotion). Quiet-period
+    // evidence: `git log --since="2 weeks ago" -S'no-obj-calls' -- '**/*.{js,jsx,ts,tsx}'`
+    // returned empty; eslint JSON across web/shared/server reported zero no-obj-calls warnings.
+    {
+      files: ['**/*.{js,jsx,mjs,cjs,ts,tsx}'],
+      rules: {
+        'no-obj-calls': 'error'
+      }
     }
   ];
 }
