@@ -16,6 +16,7 @@ Look up a concept here before grepping. Paths are repo-relative.
 | Mermaid agent service                                      | `apps/server/src/agents/mermaidLangChainAgent.js`                                                                                         |
 | Mermaid analysis/transform user prompts                    | `apps/server/src/agents/mermaidAnalysisPrompts.js`                                                                                        |
 | Mermaid repair/mutation prompt builders                    | `apps/server/src/agents/mermaidRepairPrompts.js`                                                                                          |
+| Mermaid intent/transform user messages + DSL recovery      | `apps/server/src/agents/mermaidUserContentPrompts.js`                                                                                     |
 | Mermaid diagram-type inference                             | `apps/server/src/agents/inferDiagramType.ts`                                                                                              |
 | Infographic agent service                                  | `apps/server/src/agents/infographicLangChainAgent.js`                                                                                     |
 | Infographic intent/analysis user prompts + DSL recovery    | `apps/server/src/agents/infographicUserContentPrompts.js`                                                                                 |
