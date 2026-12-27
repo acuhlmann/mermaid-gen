@@ -73,7 +73,7 @@ describe('ui locale bundles', () => {
       const en = getUiLocaleBundle('en').slopitect.ACHIEVEMENTS;
       const localized = getUiLocaleBundle(locale).slopitect.ACHIEVEMENTS;
       expect(Object.keys(localized).sort()).toEqual(Object.keys(en).sort());
-      for (const variant of [
+      const masteryVariants = [
         'gilfoyle',
         'dinesh',
         'erlich',
@@ -81,7 +81,12 @@ describe('ui locale bundles', () => {
         'jared',
         'richard',
         'barker'
-      ]) {
+      ];
+      expect(masteryVariants.length).toBeGreaterThan(
+        0,
+        'masteryVariants must not be empty — the sweep below would pass while examining nothing'
+      );
+      for (const variant of masteryVariants) {
         expect(localized[variant].id).toBe(en[variant].id);
         expect(localized[variant].subtitle).not.toBe(en[variant].subtitle);
       }
@@ -118,6 +123,14 @@ describe('ui locale bundles', () => {
         'repair_1',
         'repair_2'
       ];
+      expect(stakeholderVariants.length).toBeGreaterThan(
+        0,
+        'stakeholderVariants must not be empty — the sweep below would pass while examining nothing'
+      );
+      expect(mutationPhases.length).toBeGreaterThan(
+        0,
+        'mutationPhases must not be empty — the sweep below would pass while examining nothing'
+      );
       for (const phase of mutationPhases) {
         for (const variant of stakeholderVariants) {
           expect(localized[phase]?.[variant], `${locale} ${phase} × ${variant}`).toBeDefined();
@@ -132,14 +145,19 @@ describe('ui locale bundles', () => {
     (locale) => {
       const en = getUiLocaleBundle('en').controls.runTimeline.phases;
       const localized = getUiLocaleBundle(locale).controls.runTimeline.phases;
-      for (const key of [
+      const phaseKeys = [
         'chart_invoke',
         'metaphor_invoke',
         'anything_invoke',
         'forms_transform',
         'forms_analyze',
         'forms_invoke'
-      ]) {
+      ];
+      expect(phaseKeys.length).toBeGreaterThan(
+        0,
+        'phaseKeys must not be empty — the sweep below would pass while examining nothing'
+      );
+      for (const key of phaseKeys) {
         expect(localized[key], `${locale} ${key}`).toBeDefined();
         expect(localized[key]).not.toBe(en[key]);
       }

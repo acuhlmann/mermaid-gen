@@ -74,6 +74,9 @@ const MOOD_PRESETS = {
   }
 };
 
+/** Mood ids with presets (excludes neutral `day`). Tests sweep this list for drift. */
+export const METAPHOR_MOOD_IDS = Object.freeze(Object.keys(MOOD_PRESETS));
+
 function blendHex(base, target, amount) {
   const out = new THREE.Color(base);
   out.lerp(new THREE.Color(target), amount);

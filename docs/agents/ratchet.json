@@ -117,7 +117,7 @@
         "reason": "2026-12-23: 478→479 — mermaidUserContentPrompts.test.js (improve coupling split)."
       },
       "cases": {
-        "budget": 5683,
+        "budget": 5685,
         "initial": 3675,
         "reason": "2026-12-24: 5680→5683 — wire-cochange.test.mjs regressions for LangChain prompt-split co-change."
       }
