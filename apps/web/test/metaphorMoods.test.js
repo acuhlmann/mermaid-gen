@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applyMoodToTheme } from '../src/utils/metaphorMoods.js';
+import { METAPHOR_MOOD_IDS, applyMoodToTheme } from '../src/utils/metaphorMoods.js';
 import { resolveMetaphorThemePreset } from '../src/utils/metaphorThemePresets.js';
 
 describe('applyMoodToTheme', () => {
@@ -55,13 +55,17 @@ describe('applyMoodToTheme', () => {
     expect(soft.moodFx.particles?.type).toBe('fireflies');
   });
 
-  it('covers every documented mood with a coherent preset', () => {
-    for (const mood of ['dawn', 'dusk', 'night', 'storm', 'ember', 'aurora']) {
+  it('covers every mood preset with a coherent overlay', () => {
+    expect(METAPHOR_MOOD_IDS.length).toBeGreaterThan(
+      0,
+      'METAPHOR_MOOD_IDS must not be empty — the sweep below would pass while examining nothing'
+    );
+    for (const mood of METAPHOR_MOOD_IDS) {
       const themed = applyMoodToTheme(base, mood);
-      expect(themed).not.toBe(base);
-      expect(themed.moodFx?.particles?.type).toBeTruthy();
-      expect(themed.directional.intensity).toBeGreaterThan(0);
-      expect(themed.directional.intensity).toBeLessThanOrEqual(base.directional.intensity);
+      expect(themed, mood).not.toBe(base);
+      expect(themed.moodFx?.particles?.type, mood).toBeTruthy();
+      expect(themed.directional.intensity, mood).toBeGreaterThan(0);
+      expect(themed.directional.intensity, mood).toBeLessThanOrEqual(base.directional.intensity);
     }
   });
 });

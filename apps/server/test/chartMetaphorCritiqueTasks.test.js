@@ -22,7 +22,10 @@ test('chart critique task requires actionable improvements section', () => {
     '## Visual and accessibility review',
     '## Actionable improvements'
   ];
-  assert.equal(headings.length, 4);
+  assert.ok(
+    headings.length > 0,
+    'heading sweep must not be empty — it would pass while examining nothing'
+  );
   for (const heading of headings) {
     assert.ok(CHART_CRITIQUE_TASK.includes(heading), `expected ${heading}`);
   }
@@ -32,7 +35,7 @@ test('chart critique task requires actionable improvements section', () => {
 
 test('chart explain task requires the canonical section headers', () => {
   const headings = ['## Explanation', '## Data story', '## Encodings and marks', '## Takeaways'];
-  assert.equal(headings.length, 4);
+  assert.ok(headings.length > 0, 'heading sweep must not be empty');
   for (const heading of headings) {
     assert.ok(CHART_EXPLAIN_TASK.includes(heading), `expected ${heading}`);
   }
@@ -49,7 +52,7 @@ test('metaphor critique task requires actionable improvements section', () => {
     '## Spatial and visual review',
     '## Actionable improvements'
   ];
-  assert.equal(headings.length, 4);
+  assert.ok(headings.length > 0, 'heading sweep must not be empty');
   for (const heading of headings) {
     assert.ok(METAPHOR_CRITIQUE_TASK.includes(heading), `expected ${heading}`);
   }
@@ -59,7 +62,7 @@ test('metaphor critique task requires actionable improvements section', () => {
 
 test('metaphor explain task requires the canonical section headers', () => {
   const headings = ['## Explanation', '## Spatial story', '## Key items', '## Takeaways'];
-  assert.equal(headings.length, 4);
+  assert.ok(headings.length > 0, 'heading sweep must not be empty');
   for (const heading of headings) {
     assert.ok(METAPHOR_EXPLAIN_TASK.includes(heading), `expected ${heading}`);
   }

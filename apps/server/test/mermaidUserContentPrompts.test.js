@@ -34,6 +34,24 @@ test('formatAgentInvokeFailure redacts and includes region hint when matched', (
   assert.match(out.message, /region \/ model availability/i);
 });
 
+test('formatAgentInvokeFailure surfaces tool-calling guidance when the error mentions tools', () => {
+  const out = formatAgentInvokeFailure(new Error('parallel_tool_calls not supported'), {
+    LLM_PROVIDER: 'openrouter'
+  });
+  assert.match(out.message, /tools or function calling/i);
+  assert.match(out.message, /qwen\/qwen3-/i);
+});
+
+test('formatAgentInvokeFailure surfaces Vertex IAM guidance when backend is vertex', () => {
+  const out = formatAgentInvokeFailure(new Error('Permission denied on aiplatform'), {
+    LLM_PROVIDER: 'vertex',
+    VERTEX_PROJECT_ID: 'mermaidgen',
+    VERTEX_LOCATION: 'us-central1'
+  });
+  assert.match(out.message, /aiplatform\.user/i);
+  assert.match(out.message, /docs\/deploy\/gcp\.md/);
+});
+
 test('extractMermaidFromAssistantResult salvages fenced and bare sources conservatively', () => {
   const fence = (lang, body) => '```' + lang + '\n' + body + '\n```';
 

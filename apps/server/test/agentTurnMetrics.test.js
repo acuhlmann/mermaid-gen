@@ -103,7 +103,12 @@ test('recordAgentTurn stamps the deployed sha and Cloud Run revision', () => {
 });
 
 test('recordAgentTurn leaves sha null when APP_BUILD_SHA is missing or not hex', () => {
-  for (const APP_BUILD_SHA of [undefined, '', 'main', 'HEAD; rm -rf /']) {
+  const invalidShas = [undefined, '', 'main', 'HEAD; rm -rf /'];
+  assert.ok(
+    invalidShas.length > 0,
+    'invalidSha sweep must not be empty — it would pass while examining nothing'
+  );
+  for (const APP_BUILD_SHA of invalidShas) {
     const lines = [];
     recordAgentTurn(
       { mode: 'go', accepted: true, durationMs: 5 },
