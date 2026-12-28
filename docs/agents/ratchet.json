@@ -112,14 +112,14 @@
     },
     "suite": {
       "files": {
-        "budget": 479,
+        "budget": 480,
         "initial": 366,
-        "reason": "2026-12-23: 478→479 — mermaidUserContentPrompts.test.js (improve coupling split)."
+        "reason": "2026-12-28: 479→480 — formsSyntaxGuard.test.js (improve test hardening)."
       },
       "cases": {
-        "budget": 5685,
+        "budget": 5692,
         "initial": 3675,
-        "reason": "2026-12-24: 5680→5683 — wire-cochange.test.mjs regressions for LangChain prompt-split co-change."
+        "reason": "2026-12-28: 5685→5692 — formsSyntaxGuard.test.js trap-checklist drift guards."
       }
     }
   }
