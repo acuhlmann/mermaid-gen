@@ -17,7 +17,7 @@
   },
   "keywords": [],
   "author": "",
-  "license": "ISC",
+  "license": "LicenseRef-MITNC-1.1",
   "type": "module",
   "dependencies": {
     "@antv/infographic": "^0.2.20",

@@ -57,7 +57,7 @@
   },
   "keywords": [],
   "author": "",
-  "license": "ISC",
+  "license": "LicenseRef-MITNC-1.1",
   "type": "module",
   "files": [
     "dist",
