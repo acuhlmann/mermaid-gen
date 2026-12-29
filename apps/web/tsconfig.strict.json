@@ -11,6 +11,7 @@
     "noUncheckedIndexedAccess": true
   },
   "include": [
+    "src/utils/canvas-confetti-shim.d.ts",
     "src/components/ExplainSectionsPanel.tsx",
     "src/components/PlanBeatCard.tsx",
     "src/components/RunTimeline.tsx",
@@ -55,6 +56,8 @@
     "src/utils/diagramViewportFit.ts",
     "src/utils/officeCaptions.ts",
     "src/utils/radialMenuLayout.ts",
+    "src/utils/appConfetti.ts",
+    "src/utils/chartThemePresets.ts",
     "src/utils/insightRetryDescriptor.ts",
     "src/utils/taskbarPopoverStyle.ts",
     "src/utils/mermaidRenderErrors.ts",
