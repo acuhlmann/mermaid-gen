@@ -100,9 +100,9 @@
     },
     "strictIslandFiles": {
       "apps/web/tsconfig.strict.json": {
-        "budget": 52,
+        "budget": 55,
         "initial": 15,
-        "reason": "2026-12-22: 50→52 — mermaidRenderErrors.ts and formatTechnicalActionDetail.ts from improve TS-leaves slice."
+        "reason": "2026-12-29: 52→55 — appConfetti.ts, chartThemePresets.ts, canvas-confetti-shim.d.ts from improve TS-leaves slice."
       },
       "apps/server/tsconfig.strict.json": {
         "budget": 33,

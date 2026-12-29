@@ -44,9 +44,16 @@ const WHITEBOARD_CONFIG = {
       '#84cc16'
     ]
   }
+} as const;
+
+export type ChartThemeId = 'whiteboard' | 'noir' | 'arcade' | 'blueprint';
+
+export type ChartThemePreset = {
+  embedTheme: string | null;
+  configOverrides: typeof WHITEBOARD_CONFIG;
 };
 
-export const CHART_THEME_PRESETS = {
+export const CHART_THEME_PRESETS: Record<ChartThemeId, ChartThemePreset> = {
   whiteboard: {
     embedTheme: null,
     configOverrides: WHITEBOARD_CONFIG
@@ -65,17 +72,33 @@ export const CHART_THEME_PRESETS = {
   }
 };
 
-export function resolveChartThemePreset(theme) {
-  return CHART_THEME_PRESETS[theme] ?? CHART_THEME_PRESETS.whiteboard;
+export function resolveChartThemePreset(theme: string | undefined): ChartThemePreset {
+  if (theme && theme in CHART_THEME_PRESETS) {
+    return CHART_THEME_PRESETS[theme as ChartThemeId];
+  }
+  return CHART_THEME_PRESETS.whiteboard;
 }
+
+type VegaLiteSpecWithConfig = {
+  config?: Record<string, unknown> & {
+    axis?: Record<string, unknown>;
+    legend?: Record<string, unknown>;
+    title?: Record<string, unknown>;
+  };
+  [key: string]: unknown;
+};
 
 /**
  * Merge archislop theme overrides into a spec's `config` block without mutating the input.
  * Returns a new spec object.
  */
-export function applyChartThemeToSpec(spec, theme) {
+export function applyChartThemeToSpec<T extends VegaLiteSpecWithConfig>(
+  spec: T,
+  theme: string | undefined
+): T {
   const preset = resolveChartThemePreset(theme);
-  const existingConfig = (spec && typeof spec.config === 'object' && spec.config) || {};
+  const existingConfig =
+    (spec && typeof spec.config === 'object' && spec.config) || ({} as NonNullable<T['config']>);
   return {
     ...spec,
     config: {
