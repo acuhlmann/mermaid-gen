@@ -1,9 +1,9 @@
 // canvas-confetti uses HTMLCanvasElement.getContext('2d') and trips on jsdom
 // (which returns null). Gate so test runs don't see async confetti errors.
-let _confettiSupportCache = null;
+let _confettiSupportCache: boolean | null = null;
 
 /** Returns true if HTMLCanvasElement.getContext('2d') works in this environment. */
-export function canvasConfettiAvailable() {
+export function canvasConfettiAvailable(): boolean {
   if (_confettiSupportCache !== null) return _confettiSupportCache;
   if (typeof document === 'undefined') {
     _confettiSupportCache = false;
@@ -18,6 +18,12 @@ export function canvasConfettiAvailable() {
   return _confettiSupportCache;
 }
 
+export type FireOfficeConfettiOptions = {
+  colors?: string[];
+  particleCount?: number;
+  spread?: number;
+};
+
 /**
  * One celebratory burst for an office set piece, carrying the same three guards
  * `useRunCeremony` applies to run celebrations: canvas support, reduced motion,
@@ -28,16 +34,12 @@ export function canvasConfettiAvailable() {
  *
  * Dynamically imported: the office is decorative, and a set piece that fires at
  * most once a session should not put canvas-confetti in the initial bundle.
- *
- * @param {{ colors?: string[], particleCount?: number, spread?: number }} [options]
- * @returns {Promise<boolean>} whether a burst was actually fired — tests assert
- *   on this rather than on the canvas.
  */
 export async function fireOfficeConfetti({
   colors = ['#fde68a', '#fcd34d', '#f59e0b', '#38bdf8', '#a855f7'],
   particleCount = 90,
   spread = 100
-} = {}) {
+}: FireOfficeConfettiOptions = {}): Promise<boolean> {
   if (!canvasConfettiAvailable()) return false;
   if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
     try {
