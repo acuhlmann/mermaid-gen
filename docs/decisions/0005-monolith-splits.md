@@ -117,7 +117,10 @@ they need access to outer-closure state.
 - ✅ **`mermaidLangChainAgent.js` (user-content slice):** diagram context messages,
   invoke-failure formatting, and assistant prose recovery →
   `apps/server/src/agents/mermaidUserContentPrompts.js`. Hub **~1 050 → ~961 LOC** (post-split
-  dead-import cleanup); `invokeWithRepair` and service factory remain in the hub.
+  dead-import cleanup).
+- ✅ **`mermaidLangChainAgent.js` (invoke-repair slice):** patch/repair loop and syntax-fixer
+  escalation → `apps/server/src/agents/mermaidInvokeWithRepair.js`. Hub **~961 → ~478 LOC**;
+  `recordAgentTurn(` stays in the hub for God funnel wiring; service factory remains in the hub.
 - ✅ **`infographicLangChainAgent.js` (user-content slice):** intent/analysis user
   message builders and assistant DSL recovery →
   `apps/server/src/agents/infographicUserContentPrompts.js`. Hub **~846 → ~734 LOC**;
