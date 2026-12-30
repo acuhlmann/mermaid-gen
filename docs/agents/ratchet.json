@@ -35,9 +35,14 @@
         "reason": "2026-12-02: hub composition moved here from mcpServer.js (309→157) after transport split to mcpStreamableHttpHandler.js; mcpServer.js is a 2-line barrel."
       },
       "apps/server/src/agents/mermaidLangChainAgent.js": {
-        "budget": 961,
+        "budget": 478,
         "initial": 1159,
-        "reason": "2026-12-24: 966→961 — removed duplicate mermaidAnalysisPrompts imports left re-export-only after 2026-12-23 user-content split."
+        "reason": "2026-12-30: 961→478 — invoke/repair loop extracted to mermaidInvokeWithRepair.js (ADR-0005 invoke-repair slice); recordAgentTurn stays in hub for God funnels."
+      },
+      "apps/server/src/agents/mermaidInvokeWithRepair.js": {
+        "budget": 531,
+        "initial": 531,
+        "reason": "2026-12-30: first registration — ADR-0005 invoke-repair slice from mermaidLangChainAgent.js; legacy-monoliths threshold suppressions."
       },
       "apps/server/src/agents/infographicLangChainAgent.js": {
         "budget": 734,
@@ -71,9 +76,9 @@
     },
     "contextBytes": {
       "CLAUDE.md": {
-        "budget": 47359,
+        "budget": 47407,
         "initial": 136170,
-        "reason": "2026-12-23: 47311→47359 — file-size budget line for mermaidLangChainAgent.js user-content split (1050→966 LOC)."
+        "reason": "2026-12-30: 47359→47407 — CLAUDE.md file-size budgets line documents mermaidInvokeWithRepair.js invoke-repair slice (register accuracy, item 1)."
       },
       "AGENTS.md": {
         "budget": 23291,
@@ -88,14 +93,14 @@
         "reason": "2026-11-15: 120→125 — upstream merges on main since 2026-11-12 (#928 CI/Playwright, #693 classDef sanitizer); not introduced by this test-hardening diff."
       },
       "apps/server": {
-        "budget": 238,
+        "budget": 237,
         "initial": 229,
-        "reason": "2026-12-24: 243→238 — removed duplicate re-export-only imports and dead cache binding left after 2026-12-23 user-content split (improve sensor-gaps slice)."
+        "reason": "2026-12-30: 238→237 — dead imports dropped from mermaidLangChainAgent.js hub after invoke-repair extraction; analyze-stream no-useless-assignment cleared."
       },
       "apps/web": {
-        "budget": 852,
+        "budget": 854,
         "initial": 851,
-        "reason": "2026-12-04: 853→852 — cleared two no-useless-assignment warnings in officeFloorBoard.js boardFrom init (ratchet drift folded into lint-promotion slice)."
+        "reason": "2026-12-30: 852→854 — upstream on main since 2026-12-29 (not introduced by this coupling split); traced on preamble, budget raised rather than same-night unrelated fixes."
       }
     },
     "strictIslandFiles": {
