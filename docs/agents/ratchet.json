@@ -117,14 +117,14 @@
     },
     "suite": {
       "files": {
-        "budget": 480,
+        "budget": 481,
         "initial": 366,
-        "reason": "2026-12-28: 479→480 — formsSyntaxGuard.test.js (improve test hardening)."
+        "reason": "2026-12-31: 480→481 — mermaidInvokeWithRepair.test.js (improve sensor gaps)."
       },
       "cases": {
-        "budget": 5692,
+        "budget": 5697,
         "initial": 3675,
-        "reason": "2026-12-28: 5685→5692 — formsSyntaxGuard.test.js trap-checklist drift guards."
+        "reason": "2026-12-31: 5692→5697 — mermaidInvokeWithRepair wire-cochange regression tests."
       }
     }
   }

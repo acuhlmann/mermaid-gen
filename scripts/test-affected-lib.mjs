@@ -231,10 +231,11 @@ export const BLAST_RADIUS_RULES = [
   },
   {
     match:
-      /apps\/server\/src\/agents\/(mermaidUserContentPrompts|mermaidRepairPrompts|infographicUserContentPrompts)\.js/,
+      /apps\/server\/src\/agents\/(mermaidUserContentPrompts|mermaidRepairPrompts|mermaidInvokeWithRepair|infographicUserContentPrompts)\.js/,
     tests: [
       'apps/server/test/mermaidUserContentPrompts.test.js',
       'apps/server/test/mermaidRepairPrompts.test.js',
+      'apps/server/test/mermaidInvokeWithRepair.test.js',
       'apps/server/test/infographicUserContentPrompts.test.js'
     ]
   },

@@ -182,6 +182,11 @@ export function detectWireCoChangeRisks(files) {
       'infographic-user-content-prompts-without-test',
       'apps/server/src/agents/infographicUserContentPrompts.js',
       'apps/server/test/infographicUserContentPrompts.test.js'
+    ],
+    [
+      'mermaid-invoke-with-repair-without-test',
+      'apps/server/src/agents/mermaidInvokeWithRepair.js',
+      'apps/server/test/mermaidInvokeWithRepair.test.js'
     ]
   ];
   for (const [id, producer, testFile] of agentPromptSplits) {
