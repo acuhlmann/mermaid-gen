@@ -98,9 +98,10 @@ Extracted prompt builders must ship prompt-drift regressions in the same diff �
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Mermaid user DSL | [`mermaidUserContentPrompts.js`](../apps/server/src/agents/mermaidUserContentPrompts.js) → [`mermaidUserContentPrompts.test.js`](../apps/server/test/mermaidUserContentPrompts.test.js)                 |
 | Mermaid repair   | [`mermaidRepairPrompts.js`](../apps/server/src/agents/mermaidRepairPrompts.js) → [`mermaidRepairPrompts.test.js`](../apps/server/test/mermaidRepairPrompts.test.js)                                     |
+| Mermaid invoke   | [`mermaidInvokeWithRepair.js`](../apps/server/src/agents/mermaidInvokeWithRepair.js) → [`mermaidInvokeWithRepair.test.js`](../apps/server/test/mermaidInvokeWithRepair.test.js)                         |
 | Infographic user | [`infographicUserContentPrompts.js`](../apps/server/src/agents/infographicUserContentPrompts.js) → [`infographicUserContentPrompts.test.js`](../apps/server/test/infographicUserContentPrompts.test.js) |
 
-`check:affected` warns via [`scripts/wire-cochange.mjs`](../scripts/wire-cochange.mjs); `test:affected` always reaches the three suites when any of the producers change.
+`check:affected` warns via [`scripts/wire-cochange.mjs`](../scripts/wire-cochange.mjs); `test:affected` always reaches the four suites when any of the producers change.
 
 ## Mermaid validation / sanitizer
 

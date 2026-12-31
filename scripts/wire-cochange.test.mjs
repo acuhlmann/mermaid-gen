@@ -104,6 +104,19 @@ test('detectWireCoChangeRisks flags mermaidRepairPrompts without test', () => {
   assert.ok(risks.some((r) => r.id === 'mermaid-repair-prompts-without-test'));
 });
 
+test('detectWireCoChangeRisks flags mermaidInvokeWithRepair without test', () => {
+  const risks = detectWireCoChangeRisks(['apps/server/src/agents/mermaidInvokeWithRepair.js']);
+  assert.ok(risks.some((r) => r.id === 'mermaid-invoke-with-repair-without-test'));
+});
+
+test('detectWireCoChangeRisks passes when mermaidInvokeWithRepair and test co-change', () => {
+  const risks = detectWireCoChangeRisks([
+    'apps/server/src/agents/mermaidInvokeWithRepair.js',
+    'apps/server/test/mermaidInvokeWithRepair.test.js'
+  ]);
+  assert.equal(risks.filter((r) => r.id === 'mermaid-invoke-with-repair-without-test').length, 0);
+});
+
 test('detectWireCoChangeRisks flags sessionEventBus without client', () => {
   const risks = detectWireCoChangeRisks([
     'apps/server/src/state/sessionEventBus.ts',
