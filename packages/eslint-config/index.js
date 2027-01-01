@@ -267,6 +267,15 @@ export function baseConfig({ env = 'node', tighten = false, workspaceDir = '.' }
       rules: {
         'no-obj-calls': 'error'
       }
+    },
+    // ADR-0007: promoted 2027-01-01 (improve, lint severity promotion). Quiet-period
+    // evidence: `git log --since="2 weeks ago" -S'no-cond-assign' -- '**/*.{js,jsx,ts,tsx}'`
+    // returned empty; ESLint JSON across web/shared/server reported zero no-cond-assign warnings.
+    {
+      files: ['**/*.{js,jsx,mjs,cjs,ts,tsx}'],
+      rules: {
+        'no-cond-assign': 'error'
+      }
     }
   ];
 }
